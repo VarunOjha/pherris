@@ -1,0 +1,17 @@
+name: Assessment problem
+description: The scan miscounted, the report was wrong, or the plugin failed
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "Paste the terminal output if you can. Do not paste private code." }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected }
+  - type: input
+    id: tool
+    attributes: { label: Tool and model, placeholder: "Claude Code, Claude Opus 5.5" }
+  - type: input
+    id: app
+    attributes: { label: Application, description: "Link if it is open source; otherwise size and notable packages" }

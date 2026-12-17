@@ -1,0 +1,19 @@
+name: Knowledge correction
+description: A package mapping, framework gap, benchmark or price is wrong or out of date
+labels: [knowledge]
+body:
+  - type: input
+    id: what
+    attributes: { label: What is wrong, placeholder: "spatie/laravel-permission is listed as early-stage" }
+    validations: { required: true }
+  - type: textarea
+    id: correct
+    attributes: { label: What it should say }
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: Source link, description: "crates.io page, Laravel Rust documentation page or benchmark" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Laravel Rust version you checked, placeholder: "0.4.0" }
