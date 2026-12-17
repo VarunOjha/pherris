@@ -1,0 +1,692 @@
+{
+  "schema": 2,
+  "app": {
+    "name": "monicahq/monica",
+    "laravel": "^13.8",
+    "php_lines": 489643,
+    "summary": "A personal relationship manager: people, groups, reminders, life events and possessions, with web, API, assistant and contact-sync access."
+  },
+  "target": {
+    "version": "0.4.0",
+    "checked_on": "2026-12-17",
+    "changes": "0.4.0 remains the current release on crates.io; no change since the knowledge base was checked."
+  },
+  "model": "claude-opus-5-5",
+  "team": {
+    "engineers": 2,
+    "hourly_rate": null,
+    "note": "engineers is an assumption unless the user gave a team size"
+  },
+  "verdict": {
+    "feasibility": "not-yet",
+    "difficulty": "very-high",
+    "headline": "Migration is not advisable yet: API authentication and billing would rest on early-stage crates.",
+    "summary": "The API guard depends on Passport and Sanctum, and billing on Cashier; their Rust ports were first published on 2026-12-02. Contact sync needs a native CardDAV and CalDAV server, and translations for 33 locales have no framework equivalent.",
+    "revisit": "the Passport, Sanctum and Cashier ports reach stable releases with production use, or Laravel Rust ships API authentication and translations."
+  },
+  "phases": [
+    {
+      "id": 1,
+      "title": "Foundation",
+      "goal": "The Rust application boots against a copy of the production database.",
+      "done_when": "Models load production data and migrations reproduce the schema."
+    },
+    {
+      "id": 2,
+      "title": "Native rewrites",
+      "goal": "Sign-in, API authentication, billing, contact sync and translations exist as tested Rust code.",
+      "done_when": "Existing tokens, passkeys and Stripe test events are accepted and DAV clients sync against Rust."
+    },
+    {
+      "id": 3,
+      "title": "Business logic",
+      "goal": "Services, jobs, events and messages run in Rust.",
+      "done_when": "Background work produces the same results as PHP on the same inputs."
+    },
+    {
+      "id": 4,
+      "title": "HTTP and interface",
+      "goal": "Every route is served from Rust with an unchanged contract.",
+      "done_when": "The ported test suite passes and responses match PHP on recorded traffic."
+    },
+    {
+      "id": 5,
+      "title": "Verification and cutover",
+      "goal": "Both applications run side by side, then traffic moves to Rust.",
+      "done_when": "Rust has served production traffic for an agreed period and PHP is retired."
+    }
+  ],
+  "work": [
+    {
+      "id": "data",
+      "title": "Data model",
+      "kind": "port",
+      "difficulty": "moderate",
+      "php_lines": 34524,
+      "phase": 1,
+      "note": "Typed models and Rust migrations; 22 model files hold polymorphic relations and every relation is loaded explicitly.",
+      "basis": "410 files, 34,524 lines (measured)"
+    },
+    {
+      "id": "logic",
+      "title": "Business logic",
+      "kind": "port",
+      "difficulty": "moderate",
+      "php_lines": 116700,
+      "phase": 3,
+      "note": "Actions, view models, helpers and enums; loosely typed arrays become explicit types and error handling.",
+      "basis": "1,287 files, 135,648 lines (measured); less 18,948 lines in app/Mcp, listed as a separate item"
+    },
+    {
+      "id": "logic:mcp-tools",
+      "title": "Assistant tool catalogue",
+      "kind": "port",
+      "difficulty": "moderate",
+      "php_lines": 18948,
+      "phase": 4,
+      "note": "299 tool classes and the server definition become typed handlers with derived input schemas.",
+      "basis": "303 files, 18,948 lines in app/Mcp (counted with wc; part of the measured business logic)"
+    },
+    {
+      "id": "background",
+      "title": "Jobs, events and commands",
+      "kind": "port",
+      "difficulty": "moderate",
+      "php_lines": 6210,
+      "phase": 3,
+      "note": "35 job classes, listeners, commands and the schedule; queues are drained at cutover.",
+      "basis": "59 files, 6,210 lines (measured)"
+    },
+    {
+      "id": "messages",
+      "title": "Mail and notifications",
+      "kind": "port",
+      "difficulty": "moderate",
+      "php_lines": 3111,
+      "phase": 3,
+      "note": "Notifications for in-app, email, Telegram and SMS delivery; templates are rewritten with the views.",
+      "basis": "48 files, 3,111 lines (measured)"
+    },
+    {
+      "id": "http",
+      "title": "HTTP layer",
+      "kind": "port",
+      "difficulty": "moderate",
+      "php_lines": 42462,
+      "phase": 4,
+      "note": "970 routes become async handlers; validation moves into typed input structs and policies into typed checks.",
+      "basis": "611 files, 42,462 lines (measured)"
+    },
+    {
+      "id": "views",
+      "title": "Blade views",
+      "kind": "adapt",
+      "difficulty": "moderate",
+      "php_lines": 40207,
+      "phase": 4,
+      "note": "Blade templates and components are rewritten as MiniJinja templates; Alpine and Turbo scripts are kept.",
+      "basis": "488 files, 40,207 lines (measured)"
+    },
+    {
+      "id": "config",
+      "title": "Configuration and bootstrap",
+      "kind": "port",
+      "difficulty": "low",
+      "php_lines": 5379,
+      "phase": 1,
+      "note": "Configuration becomes typed structs; most provider code moves into the application bootstrap.",
+      "basis": "33 files, 5,379 lines (measured)"
+    },
+    {
+      "id": "tests",
+      "title": "Test suite",
+      "kind": "port",
+      "difficulty": "low",
+      "php_lines": 222102,
+      "phase": 4,
+      "note": "Feature and unit tests are ported as the acceptance criteria for each phase.",
+      "basis": "1,541 files, 222,102 lines (measured)"
+    },
+    {
+      "id": "feature:soft-deletes",
+      "feature": "soft-deletes",
+      "title": "Soft deletes",
+      "kind": "rewrite",
+      "difficulty": "moderate",
+      "php_lines": 4540,
+      "phase": 2,
+      "note": "A soft-delete layer is written once and applied to the 23 models and the queries that use it.",
+      "basis": "276 uses in 133 files (measured); sized as 400 lines once plus 15 per use",
+      "examples": [
+        "app/Actions/ChangeContactCategories.php:102",
+        "app/Actions/CreateDefaultValueLists.php:54",
+        "app/Actions/CreateEntityType.php:90",
+        "app/Actions/CreateEntityType.php:100",
+        "app/Actions/CreateSection.php:98"
+      ]
+    },
+    {
+      "id": "feature:localization",
+      "feature": "localization",
+      "title": "Translations and locales",
+      "kind": "rewrite",
+      "difficulty": "high",
+      "php_lines": 2739,
+      "phase": 2,
+      "note": "Loader, pluralisation and locale middleware written once for 33 locales; language files are reused as data.",
+      "basis": "7,755 uses in 1,086 files (measured); sized as 800 lines once plus 0.25 per use",
+      "examples": [
+        "app/Actions/AdmitPreviewListEntry.php:46",
+        "app/Actions/AnswerReminderOccurrence.php:71",
+        "app/Actions/AnswerReminderOccurrence.php:82",
+        "app/Actions/ApproveTestimonial.php:54",
+        "app/Actions/ApproveTestimonial.php:59"
+      ]
+    },
+    {
+      "id": "feature:helpers",
+      "title": "Pruning, number formatting, one macro",
+      "kind": "rewrite",
+      "difficulty": "low",
+      "php_lines": 346,
+      "phase": 2,
+      "note": "A scheduled prune command for 5 models, the number formatters in use and one macro as a function.",
+      "basis": "prunable: 5 uses in 5 files; number helpers: 8 uses in 8 files; macros: 1 use in 1 file (measured); sized as the sum of the three draft items (160 + 166 + 20)",
+      "examples": [
+        "app/Models/IntegrationCall.php:144",
+        "app/Models/Notification.php:119",
+        "app/Helpers/PossessionTypeFileReader.php:103",
+        "app/Helpers/StructureFileReader.php:119",
+        "app/Providers/AppServiceProvider.php:381"
+      ]
+    },
+    {
+      "id": "feature:intl",
+      "title": "Unicode collation and transliteration",
+      "kind": "adapt",
+      "difficulty": "moderate",
+      "php_lines": 400,
+      "phase": 2,
+      "note": "PHP intl calls in 13 files (collation, transliteration, graphemes, locale names) move to the icu crate.",
+      "basis": "ext-intl required in composer.json; 13 files call intl classes or functions (counted with grep); sized by reading the call sites",
+      "examples": [
+        "app/Helpers/CountryCodes.php:46"
+      ]
+    },
+    {
+      "id": "package:bacon/bacon-qr-code",
+      "package": "bacon/bacon-qr-code",
+      "title": "QR codes (bacon-qr-code)",
+      "kind": "package-crate",
+      "difficulty": "low",
+      "php_lines": 40,
+      "phase": 2,
+      "rust": "qrcode",
+      "note": "One action renders the two-factor enrolment QR code as SVG.",
+      "basis": "imported in 1 application files and 0 test files (measured); wiring only; one call site read, sized at 40 lines",
+      "examples": [
+        "app/Actions/EnableTwoFactorAuthentication.php"
+      ]
+    },
+    {
+      "id": "package:commerceguys/addressing",
+      "package": "commerceguys/addressing",
+      "title": "Address formats (addressing)",
+      "kind": "package-rewrite",
+      "difficulty": "low",
+      "php_lines": 300,
+      "phase": 2,
+      "rust": null,
+      "note": "Country list and per-country address line order for two helpers; candidate crates have under 20 downloads.",
+      "basis": "imported in 2 application files and 0 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses; sized at 300 lines: format table loader and formatter for the two calls in use",
+      "examples": [
+        "app/Helpers/CountryCodes.php",
+        "app/Helpers/FieldValueFormatter.php"
+      ]
+    },
+    {
+      "id": "package:giggsey/libphonenumber-for-php-lite",
+      "package": "giggsey/libphonenumber-for-php-lite",
+      "title": "Phone numbers (libphonenumber)",
+      "kind": "package-crate",
+      "difficulty": "low",
+      "php_lines": 80,
+      "phase": 2,
+      "rust": "phonenumber",
+      "note": "Phone parsing and formatting in two helpers move to the phonenumber crate.",
+      "basis": "imported in 2 application files and 0 test files (measured); wiring only",
+      "examples": [
+        "app/Helpers/ContactIdentifierNormalizer.php",
+        "app/Helpers/FieldValueFormatter.php"
+      ]
+    },
+    {
+      "id": "package:halaxa/json-machine",
+      "package": "halaxa/json-machine",
+      "title": "Streaming JSON import (json-machine)",
+      "kind": "package-crate",
+      "difficulty": "low",
+      "php_lines": 90,
+      "phase": 2,
+      "rust": "struson",
+      "note": "Three import readers stream large export files through a pull parser.",
+      "basis": "imported in 3 application files and 0 test files (measured); wiring only",
+      "examples": [
+        "app/Actions/ReadMonicaFile.php",
+        "app/Actions/ReadMonicaFourFile.php",
+        "app/Jobs/ReadAccountImport.php"
+      ]
+    },
+    {
+      "id": "package:intervention/image",
+      "package": "intervention/image",
+      "title": "Image resizing (intervention/image)",
+      "kind": "package-crate",
+      "difficulty": "low",
+      "php_lines": 80,
+      "phase": 2,
+      "rust": "image",
+      "note": "Upload validation and resizing in two actions move to the image crate.",
+      "basis": "imported in 2 application files and 0 test files (measured); wiring only",
+      "examples": [
+        "app/Actions/CreateFile.php",
+        "app/Actions/ResizeImage.php"
+      ]
+    },
+    {
+      "id": "package:laravel-notification-channels/telegram",
+      "package": "laravel-notification-channels/telegram",
+      "title": "Telegram notifications",
+      "kind": "package-crate",
+      "difficulty": "low",
+      "php_lines": 150,
+      "phase": 2,
+      "rust": "teloxide",
+      "note": "A notification channel sends messages through the Telegram Bot API using teloxide.",
+      "basis": "imported in 2 application files and 0 test files (measured); listed under require-dev but used at run time; wiring only, sized at 150 lines for one channel",
+      "examples": [
+        "app/Notifications/Concerns/BuildsMessagesForAnyChannel.php",
+        "config/services.php"
+      ]
+    },
+    {
+      "id": "package:laravel/cashier",
+      "package": "laravel/cashier",
+      "title": "Stripe billing (laravel/cashier)",
+      "kind": "package-early",
+      "difficulty": "high",
+      "php_lines": 3000,
+      "phase": 2,
+      "rust": "laravel-cashier",
+      "note": "Subscriptions, Checkout and webhooks; crate first published 2026-12-02, 176 downloads, verified against Stripe.",
+      "basis": "imported in 20 application files and 8 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses, halved because a young crate exists",
+      "examples": [
+        "app/Actions/CancelSubscription.php",
+        "app/Actions/DestroyAccount.php",
+        "app/Actions/RecordPayment.php",
+        "app/Actions/RecordSubscription.php",
+        "app/Actions/ReleaseSubscriptionSchedule.php"
+      ]
+    },
+    {
+      "id": "package:laravel/mcp",
+      "package": "laravel/mcp",
+      "title": "MCP server (laravel/mcp)",
+      "kind": "package-crate",
+      "difficulty": "moderate",
+      "php_lines": 400,
+      "phase": 2,
+      "rust": "rmcp",
+      "note": "The official Rust MCP SDK serves the tools over HTTP; registration, annotations and call recording are wired.",
+      "basis": "imported in 310 application files and 12 test files (measured); wiring only, sized at 400 lines for server registration and the recorded-call wrapper; the tools are a separate item",
+      "examples": [
+        "app/Http/Controllers/Api/OAuth/AuthorizationServerMetadataController.php",
+        "app/Http/Middleware/BindOAuthScopes.php",
+        "app/Http/Middleware/EnsureMcpConnectionIsAccepted.php",
+        "app/Mcp/Servers/MonicaServer.php",
+        "app/Mcp/Servers/RecordedCallTool.php"
+      ]
+    },
+    {
+      "id": "package:laravel/nightwatch",
+      "package": "laravel/nightwatch",
+      "title": "Monitoring agent (laravel/nightwatch)",
+      "kind": "package-rewrite",
+      "difficulty": "low",
+      "php_lines": 200,
+      "phase": 2,
+      "rust": null,
+      "note": "Sampling rules and record redaction are reimplemented on the built-in OpenTelemetry tracing.",
+      "basis": "imported in 7 application files and 2 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses; sized at 200 lines from the calls in 3 application files",
+      "examples": [
+        "app/Http/Middleware/EnsureFlagIsOn.php",
+        "app/Http/Middleware/ProtectContactResolution.php",
+        "app/Providers/AppServiceProvider.php",
+        "config/laravelsabre.php",
+        "routes/administrator.php"
+      ]
+    },
+    {
+      "id": "package:laravel/passkeys",
+      "package": "laravel/passkeys",
+      "title": "Passkey sign-in (laravel/passkeys)",
+      "kind": "package-crate",
+      "difficulty": "high",
+      "php_lines": 510,
+      "phase": 2,
+      "rust": "webauthn-rs",
+      "note": "Registration, sign-in and second-factor flows on webauthn-rs; stored credentials must keep verifying.",
+      "basis": "imported in 17 application files and 14 test files (measured); wiring only",
+      "examples": [
+        "app/Actions/CreateSecurityKey.php",
+        "app/Actions/GenerateSecondFactorOptions.php",
+        "app/Actions/GenerateSecurityKeyOptions.php",
+        "app/Actions/VerifyPasskey.php",
+        "app/Actions/VerifySecondFactorKey.php"
+      ]
+    },
+    {
+      "id": "package:laravel/passport",
+      "package": "laravel/passport",
+      "title": "OAuth2 server (laravel/passport)",
+      "kind": "package-early",
+      "difficulty": "high",
+      "php_lines": 3000,
+      "phase": 2,
+      "rust": "laravel-passport",
+      "note": "API guard, scopes, refresh and revocation; crate first published 2026-12-02 with 149 downloads.",
+      "basis": "imported in 18 application files and 23 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses, halved because a young crate exists",
+      "examples": [
+        "app/Actions/CreateApiKey.php",
+        "app/Actions/EndOAuthConnection.php",
+        "app/Actions/RenewOAuthConnection.php",
+        "app/Actions/RevokeOAuthAccessToken.php",
+        "app/Actions/StartOAuthConnection.php"
+      ]
+    },
+    {
+      "id": "package:laravel/sanctum",
+      "package": "laravel/sanctum",
+      "title": "API tokens (laravel/sanctum)",
+      "kind": "package-early",
+      "difficulty": "moderate",
+      "php_lines": 600,
+      "phase": 2,
+      "rust": "laravel-sanctum",
+      "note": "Personal access tokens with abilities; crate first published 2026-12-02 with 487 downloads.",
+      "basis": "imported in 35 application files and 173 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses, halved because a young crate exists",
+      "examples": [
+        "app/Actions/CreateApiKey.php",
+        "app/Actions/ResolveContact.php",
+        "app/Helpers/IntegrationConnection.php",
+        "app/Http/Controllers/Api/AccountExportController.php",
+        "app/Http/Controllers/Api/AccountExportDownloadController.php"
+      ]
+    },
+    {
+      "id": "package:laravel/telescope",
+      "package": "laravel/telescope",
+      "title": "Debug dashboard (laravel/telescope)",
+      "kind": "package-early",
+      "difficulty": "low",
+      "php_lines": 75,
+      "phase": 2,
+      "rust": "laravel-telescope",
+      "note": "Entry filter and access gate for the debug dashboard; not on a production request path.",
+      "basis": "imported in 2 application files and 0 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses, halved because a young crate exists",
+      "examples": [
+        "app/Providers/TelescopeServiceProvider.php",
+        "config/telescope.php"
+      ]
+    },
+    {
+      "id": "package:laravel/vonage-notification-channel",
+      "package": "laravel/vonage-notification-channel",
+      "title": "SMS through Vonage",
+      "kind": "package-rewrite",
+      "difficulty": "low",
+      "php_lines": 150,
+      "phase": 2,
+      "rust": null,
+      "note": "A custom SMS sender for the Vonage API; Laravel Rust ships a Telnyx sender only.",
+      "basis": "imported in 1 application files and 1 test files (measured); listed under require-dev but used at run time; package size assumed (vendor/ not installed), sized for the part the application uses",
+      "examples": [
+        "app/Actions/DeliverNotifications.php"
+      ]
+    },
+    {
+      "id": "package:moneyphp/money",
+      "package": "moneyphp/money",
+      "title": "Currency list (moneyphp/money)",
+      "kind": "package-crate",
+      "difficulty": "low",
+      "php_lines": 40,
+      "phase": 2,
+      "rust": "iso_currency",
+      "note": "One helper reads the ISO 4217 currency list.",
+      "basis": "imported in 1 application files and 0 test files (measured); wiring only; one helper read, sized at 40 lines",
+      "examples": [
+        "app/Helpers/CurrencyCodes.php"
+      ]
+    },
+    {
+      "id": "package:monicahq/laravel-cloudflare",
+      "package": "monicahq/laravel-cloudflare",
+      "title": "Cloudflare trusted proxies",
+      "kind": "package-rewrite",
+      "difficulty": "low",
+      "php_lines": 150,
+      "phase": 2,
+      "rust": null,
+      "note": "A scheduled fetch of Cloudflare address ranges feeds the built-in trusted proxy list.",
+      "basis": "imported in 2 application files and 0 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses",
+      "examples": [
+        "app/Providers/AppServiceProvider.php",
+        "bootstrap/app.php"
+      ]
+    },
+    {
+      "id": "package:monicahq/laravel-sabre",
+      "package": "monicahq/laravel-sabre",
+      "title": "CardDAV and CalDAV server (sabre)",
+      "kind": "package-rewrite",
+      "difficulty": "very-high",
+      "php_lines": 8000,
+      "phase": 2,
+      "rust": null,
+      "note": "Address book sync, read-only calendars, principals and ACL; no established DAV server crate was found.",
+      "basis": "imported in 15 application files and 10 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses; raised to 8,000 lines: the CardDAV, CalDAV, sync and ACL parts of sabre/dav behind the 2,585 lines in app/Http/Dav; vCard and iCalendar parsing can use existing crates",
+      "examples": [
+        "app/Actions/ImportVCard.php",
+        "app/Actions/WriteGroupCard.php",
+        "app/Helpers/VCardFieldMatching.php",
+        "app/Http/Dav/AddressBookBackend.php",
+        "app/Http/Dav/CalendarBackend.php"
+      ]
+    },
+    {
+      "id": "package:pragmarx/google2fa-laravel",
+      "package": "pragmarx/google2fa-laravel",
+      "title": "Two-factor codes (google2fa)",
+      "kind": "package-crate",
+      "difficulty": "moderate",
+      "php_lines": 80,
+      "phase": 2,
+      "rust": "totp-rs",
+      "note": "Secret generation and code verification in three actions; encrypted secrets must stay readable.",
+      "basis": "used in 3 action files through PragmaRX\\Google2FA (counted with grep; the scan matched no import); wiring only",
+      "examples": []
+    },
+    {
+      "id": "package:sentry/sentry-laravel",
+      "package": "sentry/sentry-laravel",
+      "title": "Error reporting (sentry)",
+      "kind": "package-crate",
+      "difficulty": "low",
+      "php_lines": 80,
+      "phase": 2,
+      "rust": "sentry",
+      "note": "The Sentry tracing layer is registered and the privacy scrubbing hook is ported.",
+      "basis": "imported in 2 application files and 2 test files (measured); wiring only",
+      "examples": [
+        "app/Helpers/ContactResolutionPrivacy.php",
+        "bootstrap/app.php"
+      ]
+    },
+    {
+      "id": "package:socialiteproviders/apple",
+      "package": "socialiteproviders/apple",
+      "title": "Apple and Facebook sign-in drivers",
+      "kind": "package-rewrite",
+      "difficulty": "moderate",
+      "php_lines": 350,
+      "phase": 2,
+      "rust": null,
+      "note": "Two social::Driver implementations; Laravel Rust ships Google, GitHub and Microsoft.",
+      "basis": "imported in 2 application files and 1 test files (measured); listed under require-dev but used at run time; package size assumed (vendor/ not installed), sized for the part the application uses; sized at 350 lines: Apple with a signed client secret, and Facebook, which is configured in config/services.php",
+      "examples": [
+        "app/Providers/AppServiceProvider.php",
+        "config/monica.php"
+      ]
+    },
+    {
+      "id": "package:socialiteproviders/openidconnect",
+      "package": "socialiteproviders/openidconnect",
+      "title": "OpenID Connect sign-in",
+      "kind": "package-crate",
+      "difficulty": "moderate",
+      "php_lines": 200,
+      "phase": 2,
+      "rust": "openidconnect",
+      "note": "A social::Driver on the openidconnect crate, also serving Keycloak, Auth0 and Okta.",
+      "basis": "imported in 1 application files and 1 test files (measured); wiring only, sized at 200 lines for one driver with discovery",
+      "examples": [
+        "app/Providers/AppServiceProvider.php"
+      ]
+    },
+    {
+      "id": "package:spatie/laravel-login-link",
+      "package": "spatie/laravel-login-link",
+      "title": "Developer login link",
+      "kind": "package-rewrite",
+      "difficulty": "low",
+      "php_lines": 60,
+      "phase": 2,
+      "rust": null,
+      "note": "A local-environment route that signs in a chosen user, shown on the login page.",
+      "basis": "imported in 1 application files and 0 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses; sized at 60 lines: one route and one component",
+      "examples": [
+        "config/login-link.php"
+      ]
+    },
+    {
+      "id": "package:stevebauman/purify",
+      "package": "stevebauman/purify",
+      "title": "HTML sanitising (purify)",
+      "kind": "package-crate",
+      "difficulty": "moderate",
+      "php_lines": 80,
+      "phase": 2,
+      "rust": "ammonia",
+      "note": "Two call sites sanitise stored HTML; the allow-list is configured again in ammonia.",
+      "basis": "imported in 2 application files and 0 test files (measured); wiring only",
+      "examples": [
+        "app/Actions/CreateEmailSent.php",
+        "app/Helpers/TextSanitizer.php"
+      ]
+    },
+    {
+      "id": "package:erag/laravel-disposable-email",
+      "package": "erag/laravel-disposable-email",
+      "title": "Disposable email rule",
+      "kind": "package-crate",
+      "difficulty": "low",
+      "php_lines": 40,
+      "phase": 2,
+      "rust": "mailchecker",
+      "note": "The disposable_email rule used in five controllers becomes a validator on mailchecker.",
+      "basis": "no import; the rule name appears in 5 controllers (counted with grep); wiring only",
+      "examples": [
+        "app/Http/Controllers/App/Auth/RegistrationController.php:46"
+      ]
+    }
+  ],
+  "benefits": [
+    {
+      "title": "Typed contracts for 970 routes and 299 tools",
+      "text": "Request and tool inputs become typed structs, so a schema and its handler cannot drift apart; today that agreement is held by tests."
+    },
+    {
+      "title": "Compile-time checks on access and billing rules",
+      "text": "19 policies, OAuth scopes and Stripe event handling pass loosely typed arrays; typed states turn missing cases into compile errors."
+    },
+    {
+      "title": "Smaller footprint for self-hosted instances",
+      "text": "The application is distributed as a Docker image for self-hosting; one binary serving web, queue and schedule lowers the memory an instance needs."
+    }
+  ],
+  "risks": [
+    {
+      "title": "API authentication on early-stage crates",
+      "text": "The api guard runs on Passport and Sanctum; both Rust ports were first published on 2026-12-02 and have under 500 downloads each."
+    },
+    {
+      "title": "Data written by PHP",
+      "text": "Two-factor secrets, recovery codes and instance settings are encrypted by PHP; Rust must read them with the same key, alongside issued tokens and passkeys."
+    },
+    {
+      "title": "DAV client interoperability",
+      "text": "Contact and calendar clients depend on exact protocol behaviour; 15 DAV test files exist, and real clients need testing before cutover."
+    },
+    {
+      "title": "Framework in beta",
+      "text": "Laravel Rust has been in public beta since 2026-12-01 and each minor release so far lists breaking changes."
+    },
+    {
+      "title": "Billing continuity",
+      "text": "Subscriptions and Stripe webhooks must be handled without a gap at cutover; the billing crate is not yet proven in production."
+    }
+  ],
+  "questions": [
+    "How many instances run, and how much memory do the web and queue processes use today?",
+    "Must existing API tokens and OAuth connections keep working at cutover, or can they be reissued?",
+    "Which CardDAV and CalDAV clients must remain supported?",
+    "How much production Rust experience does the team have?"
+  ],
+  "covered": {
+    "note": "Packages that need no work item. Listed so the report can count them.",
+    "builtin": [
+      "laravel/framework",
+      "laravel/head",
+      "laravel/pennant",
+      "laravel/scout",
+      "laravel/socialite",
+      "league/flysystem-aws-s3-v3",
+      "resend/resend-laravel"
+    ],
+    "not_needed": [
+      "laravel/tinker",
+      "php-http/discovery",
+      "barryvdh/laravel-debugbar",
+      "brianium/paratest",
+      "fakerphp/faker",
+      "http-interop/http-factory-guzzle",
+      "larastan/larastan",
+      "laravel/boost",
+      "laravel/pail",
+      "laravel/pao",
+      "laravel/pint",
+      "laravel/sail",
+      "meilisearch/meilisearch-php",
+      "mockery/mockery",
+      "monicahq/laradb",
+      "nunomaduro/collision",
+      "phpunit/phpunit",
+      "typesense/typesense-php",
+      "aws/aws-sdk-php",
+      "laravel-lang/common"
+    ],
+    "unreferenced": [],
+    "unreferenced_note": "Runtime packages with no Rust equivalent on record that no application file imports. Check each (configuration-only drivers, Blade tags and non-namespaced classes are not detected); add a work item if it is used, otherwise leave it here."
+  }
+}

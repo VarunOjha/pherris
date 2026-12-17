@@ -1,0 +1,84 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ PHerris · migration assessment                                  2026-12-17 │
+│ bookstackapp/bookstack  →  Laravel Rust 0.4.0                              │
+╰────────────────────────────────────────────────────────────────────────────╯
+
+  Feasibility   Feasible, with native rewrites
+  Difficulty    High
+
+  Migration can proceed on the current release; the larger native rewrites
+  lie outside sign-in and permissions.
+  Translations, soft deletes and the theme system have no Laravel Rust
+  equivalent and are written natively. LDAP, SAML and two-factor sign-in map
+  to established crates; social login needs seven drivers on a documented
+  trait. PDF export and revision diff depend on crates first published in
+  December 2026.
+
+  ESTIMATE
+  ──────────────────────────────────────────────────────────────────────────
+  Engineer time         725 h   about 12 weeks, assuming 2 engineers
+  Agent cost             $539   1.2B tokens on Claude Opus 5.5
+  No Rust equivalent      20%   of total effort
+  Engineer time is not priced.
+
+  EFFORT BY TYPE OF WORK
+  ──────────────────────────────────────────────────────────────────────────
+  Direct port            █████████░░░░░░░░  56%     320 h      $328
+  Port with redesign     ███░░░░░░░░░░░░░░  20%     115 h      $121
+  Native rewrite         ██░░░░░░░░░░░░░░░  12%      71 h       $45
+  Package rewrite        █░░░░░░░░░░░░░░░░   4%      23 h under $10
+  Early-stage Rust crate █░░░░░░░░░░░░░░░░   4%      23 h under $10
+  Established Rust crate █░░░░░░░░░░░░░░░░   4%      21 h under $10
+
+  NO MATURE RUST EQUIVALENT · 7 ITEMS
+  ──────────────────────────────────────────────────────────────────────────
+  Translations and locales             Native rewrite        27 h       $20
+  plus 6 smaller items
+
+  6 packages have an established Rust crate; 7 are covered by the framework.
+
+  PHASED PLAN
+  ──────────────────────────────────────────────────────────────────────────
+  1  Foundation                                 75 h    128M       $56
+  2  Native rewrites                           165 h    167M       $72
+  3  Business logic                            180 h    390M      $169
+  4  HTTP and interface                        205 h    500M      $217
+  5  Verification and cutover                  100 h     59M       $26
+
+  RATIONALE
+  ──────────────────────────────────────────────────────────────────────────
+  • Typed permission logic: Role, entity and joint permissions are
+    resolved over loosely typed arrays and strings; Rust enums and structs
+    move that class of error to compile time.
+  • Smaller footprint for self-hosted installations: The application is
+    deployed by its users, often on small servers; one binary replaces PHP,
+    its seven required extensions and the worker pool.
+  • CPU-bound page rendering: Each page save and view parses, filters and
+    rewrites HTML, and search tokenises content; this work is CPU-bound and
+    suited to compiled code.
+
+  PRINCIPAL RISKS
+  ──────────────────────────────────────────────────────────────────────────
+  • Data written by PHP: Two-factor secrets are stored with Laravel PHP
+    encryption of serialized values, and passwords and API tokens as bcrypt
+    hashes; the 0.4.0 documentation does not state PHP compatibility.
+  • Existing themes of installed sites: Operators extend the application
+    with PHP function files and Blade overrides; none of these run on Rust,
+    so each customised installation needs its theme rewritten.
+  • Sign-in against external identity providers: LDAP, SAML and OIDC
+    behaviour depends on each directory and provider; samael is at version
+    0.0.22 and requires the xmlsec1 system library for signature checks.
+  • Early-stage crates for PDF and revision diff: Both crates were first
+    published in December 2026 and have under 350 downloads each; output
+    differences from PHP would be visible in exports and revision history.
+  • Framework in beta: Laravel Rust has been in public beta since
+    2026-12-01, and the 0.3.0 and 0.4.0 upgrade guides both list breaking
+    API changes.
+
+  Reassess when: translations land in Laravel Rust (open issue 1271), or the
+  PDF and HTML diff crates gain adoption and a stable release
+
+  Indicative estimate, not a quotation. PHerris is unofficial and not
+  affiliated with Laravel.
+
+  Full report: pherris/report.html

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pherris",
+  "version": "0.2.0",
+  "description": "Migration assessment for moving a Laravel PHP application to Laravel Rust: what ports directly, what must be rewritten natively, engineer hours, tokens and agent cost per model, a phased plan and the benefits, as a short terminal and print-ready HTML report.",
+  "author": {
+    "name": "Varun Ojha"
+  },
+  "license": "MIT",
+  "keywords": [
+    "laravel",
+    "rust",
+    "php",
+    "migration",
+    "assessment",
+    "estimate"
+  ]
+}

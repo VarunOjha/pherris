@@ -1,0 +1,88 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ PHerris · migration assessment                                  2026-12-17 │
+│ monicahq/monica  →  Laravel Rust 0.4.0                                     │
+╰────────────────────────────────────────────────────────────────────────────╯
+
+  Feasibility   Not advisable yet
+  Difficulty    Very high
+
+  Migration is not advisable yet: API authentication and billing would rest
+  on early-stage crates.
+  The API guard depends on Passport and Sanctum, and billing on Cashier;
+  their Rust ports were first published on 2026-12-02. Contact sync needs a
+  native CardDAV and CalDAV server, and translations for 33 locales have no
+  framework equivalent.
+
+  ESTIMATE
+  ──────────────────────────────────────────────────────────────────────────
+  Engineer time       2,470 h   about 41 weeks, assuming 2 engineers
+  Agent cost           $2,940   6.8B tokens on Claude Opus 5.5
+  No Rust equivalent      18%   of total effort
+  Engineer time is not priced.
+
+  EFFORT BY TYPE OF WORK
+  ──────────────────────────────────────────────────────────────────────────
+  Direct port            ████████████░░░░░  70%   1,450 h    $2,000
+  Port with redesign     ██░░░░░░░░░░░░░░░  11%     220 h      $340
+  Native rewrite         █░░░░░░░░░░░░░░░░   5%      96 h      $112
+  Package rewrite        ██░░░░░░░░░░░░░░░   9%     190 h      $256
+  Early-stage Rust crate █░░░░░░░░░░░░░░░░   4%      93 h       $74
+  Established Rust crate ░░░░░░░░░░░░░░░░░   2%      38 h       $11
+
+  NO MATURE RUST EQUIVALENT · 14 ITEMS
+  ──────────────────────────────────────────────────────────────────────────
+  CardDAV and CalDAV server (sabre)    Package rewrite      140 h      $246
+  Soft deletes                         Native rewrite        43 h       $56
+  Translations and locales             Native rewrite        42 h       $54
+  Stripe billing (laravel/cashier)     Early-stage crate     38 h       $35
+  OAuth2 server (laravel/passport)     Early-stage crate     38 h       $35
+  plus 9 smaller items
+
+  13 packages have an established Rust crate; 7 are covered by the
+  framework.
+
+  PHASED PLAN
+  ──────────────────────────────────────────────────────────────────────────
+  1  Foundation                                170 h    487M      $211
+  2  Native rewrites                           435 h    1.1B      $457
+  3  Business logic                            525 h    1.6B      $704
+  4  HTTP and interface                      1,010 h    3.3B    $1,420
+  5  Verification and cutover                  325 h    323M      $140
+
+  RATIONALE
+  ──────────────────────────────────────────────────────────────────────────
+  • Typed contracts for 970 routes and 299 tools: Request and tool inputs
+    become typed structs, so a schema and its handler cannot drift apart;
+    today that agreement is held by tests.
+  • Compile-time checks on access and billing rules: 19 policies, OAuth
+    scopes and Stripe event handling pass loosely typed arrays; typed states
+    turn missing cases into compile errors.
+  • Smaller footprint for self-hosted instances: The application is
+    distributed as a Docker image for self-hosting; one binary serving web,
+    queue and schedule lowers the memory an instance needs.
+
+  PRINCIPAL RISKS
+  ──────────────────────────────────────────────────────────────────────────
+  • API authentication on early-stage crates: The api guard runs on
+    Passport and Sanctum; both Rust ports were first published on 2026-12-02
+    and have under 500 downloads each.
+  • Data written by PHP: Two-factor secrets, recovery codes and instance
+    settings are encrypted by PHP; Rust must read them with the same key,
+    alongside issued tokens and passkeys.
+  • DAV client interoperability: Contact and calendar clients depend on
+    exact protocol behaviour; 15 DAV test files exist, and real clients need
+    testing before cutover.
+  • Framework in beta: Laravel Rust has been in public beta since
+    2026-12-01 and each minor release so far lists breaking changes.
+  • Billing continuity: Subscriptions and Stripe webhooks must be handled
+    without a gap at cutover; the billing crate is not yet proven in
+    production.
+
+  Reassess when: the Passport, Sanctum and Cashier ports reach stable
+  releases with production use, or Laravel Rust ships API authentication and
+  translations.
+
+  Indicative estimate, not a quotation. PHerris is unofficial and not
+  affiliated with Laravel.
+
+  Full report: pherris/report.html

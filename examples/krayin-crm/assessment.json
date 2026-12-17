@@ -1,0 +1,421 @@
+{
+  "schema": 2,
+  "app": {
+    "name": "krayin/laravel-crm",
+    "laravel": "^12.0",
+    "php_lines": 113013,
+    "summary": "Krayin CRM: an open-source customer relationship manager for leads, contacts, quotes, products, email and workflow automation."
+  },
+  "target": {
+    "version": "0.4.0",
+    "checked_on": "2026-12-17",
+    "changes": "0.4.0 is the current release and matches the knowledge base; translations and an SMTP transport remain outside the framework."
+  },
+  "model": "claude-opus-5-5",
+  "team": {
+    "engineers": 2,
+    "hourly_rate": null,
+    "note": "engineers is an assumption unless the user gave a team size"
+  },
+  "verdict": {
+    "feasibility": "feasible",
+    "difficulty": "high",
+    "headline": "The migration is feasible on Laravel Rust 0.4.0; no sign-in or access-control path depends on a rewrite.",
+    "summary": "Sign-in uses the framework session guard and permissions are application code, so both port directly. The largest cost is 290 Blade views with inline Vue components, rewritten as MiniJinja templates. Translations for 10 locales and right-to-left PDF output are the only high-difficulty rewrites.",
+    "revisit": "Laravel Rust ships a translation layer, or a Rust PDF crate with right-to-left layout matures; each removes one of the two high-difficulty rewrites."
+  },
+  "phases": [
+    {
+      "id": 1,
+      "title": "Foundation",
+      "goal": "The Rust application boots against a copy of the production database.",
+      "done_when": "Models load production data and migrations reproduce the schema."
+    },
+    {
+      "id": 2,
+      "title": "Native rewrites",
+      "goal": "Capabilities without a mature Rust equivalent exist as tested Rust code.",
+      "done_when": "Each rewrite passes tests derived from the PHP behaviour."
+    },
+    {
+      "id": 3,
+      "title": "Business logic",
+      "goal": "Services, jobs, events and messages run in Rust.",
+      "done_when": "Background work produces the same results as PHP on the same inputs."
+    },
+    {
+      "id": 4,
+      "title": "HTTP and interface",
+      "goal": "Every route is served from Rust with an unchanged contract.",
+      "done_when": "The ported test suite passes and responses match PHP on recorded traffic."
+    },
+    {
+      "id": 5,
+      "title": "Verification and cutover",
+      "goal": "Both applications run side by side, then traffic moves to Rust.",
+      "done_when": "Rust has served production traffic for an agreed period and PHP is retired."
+    }
+  ],
+  "work": [
+    {
+      "id": "data",
+      "title": "Data model",
+      "kind": "port",
+      "difficulty": "high",
+      "php_lines": 7778,
+      "phase": 1,
+      "note": "Six record types resolve user-defined attributes by name at run time; these become typed structs plus a value map.",
+      "basis": "205 files, 7,778 lines (measured)"
+    },
+    {
+      "id": "logic",
+      "title": "Business logic",
+      "kind": "port",
+      "difficulty": "moderate",
+      "php_lines": 18453,
+      "phase": 3,
+      "note": "43 repositories, importers, workflow automation and reporting helpers become typed services.",
+      "basis": "208 files, 23,503 lines (measured); less 5,050 lines of data grid code, carried as its own item"
+    },
+    {
+      "id": "logic:datagrids",
+      "title": "Data grids and dynamic queries",
+      "kind": "port",
+      "difficulty": "high",
+      "php_lines": 5050,
+      "phase": 3,
+      "note": "23 grids build filters, sorting and exports from request input; each becomes a typed query builder.",
+      "basis": "1,668 lines in the DataGrid module and 3,382 lines of grid definitions (counted by hand from the code)"
+    },
+    {
+      "id": "background",
+      "title": "Jobs, events and commands",
+      "kind": "port",
+      "difficulty": "moderate",
+      "php_lines": 1567,
+      "phase": 3,
+      "note": "9 queued jobs, 4 commands and the event listeners; inbound mail and imports run as scheduled or queued work.",
+      "basis": "21 files, 1,567 lines (measured)"
+    },
+    {
+      "id": "messages",
+      "title": "Mail and notifications",
+      "kind": "port",
+      "difficulty": "moderate",
+      "php_lines": 991,
+      "phase": 3,
+      "note": "Mail classes and notifications; workflow emails use user-edited templates stored in the database.",
+      "basis": "9 files, 991 lines (measured)"
+    },
+    {
+      "id": "http",
+      "title": "HTTP layer",
+      "kind": "port",
+      "difficulty": "moderate",
+      "php_lines": 11649,
+      "phase": 4,
+      "note": "257 routes behind one session guard and a permission middleware; controllers become async handlers.",
+      "basis": "106 files, 11,649 lines (measured)"
+    },
+    {
+      "id": "views",
+      "title": "Blade views",
+      "kind": "adapt",
+      "difficulty": "moderate",
+      "php_lines": 37737,
+      "phase": 4,
+      "note": "290 Blade files with Vue components inline; script blocks carry over, markup and 2,257 component tags are rewritten.",
+      "basis": "290 files, 54,615 lines (measured); less 16,878 lines inside script blocks that contain no Blade syntax (counted by hand)"
+    },
+    {
+      "id": "config",
+      "title": "Configuration and bootstrap",
+      "kind": "port",
+      "difficulty": "low",
+      "php_lines": 5514,
+      "phase": 1,
+      "note": "Configuration, 42 providers and the web and command-line installer bootstrap.",
+      "basis": "83 files, 5,514 lines (measured)"
+    },
+    {
+      "id": "tests",
+      "title": "Test suite",
+      "kind": "port",
+      "difficulty": "low",
+      "php_lines": 7396,
+      "phase": 4,
+      "note": "About 390 Pest tests, most on access control and input handling, become the acceptance suite.",
+      "basis": "46 files, 7,396 lines (measured)"
+    },
+    {
+      "id": "feature:localization",
+      "feature": "localization",
+      "title": "Translations and locales",
+      "kind": "rewrite",
+      "difficulty": "high",
+      "php_lines": 1430,
+      "phase": 2,
+      "note": "10 locales, two of them right-to-left, on nearly every screen; a loader, helper and locale middleware are written.",
+      "basis": "2,520 uses in 258 files (measured); sized as 800 lines once plus 0.25 per use",
+      "examples": [
+        "packages/Webkul/Activity/src/Traits/LogsActivity.php:24",
+        "packages/Webkul/Activity/src/Traits/LogsActivity.php:78",
+        "packages/Webkul/Admin/src/DataGrids/Activity/ActivityDataGrid.php:61",
+        "packages/Webkul/Admin/src/DataGrids/Activity/ActivityDataGrid.php:70",
+        "packages/Webkul/Admin/src/DataGrids/Activity/ActivityDataGrid.php:79"
+      ]
+    },
+    {
+      "id": "feature:smtp",
+      "feature": "smtp",
+      "title": "SMTP mail transport",
+      "kind": "adapt",
+      "difficulty": "low",
+      "php_lines": 200,
+      "phase": 2,
+      "note": "SMTP is the default mailer; a custom transport is written on the lettre crate.",
+      "basis": "1 uses in 1 files (measured); sized as 200 lines once plus 0 per use",
+      "examples": [
+        "config/mail.php:16"
+      ]
+    },
+    {
+      "id": "package:barryvdh/laravel-dompdf",
+      "package": "barryvdh/laravel-dompdf",
+      "title": "Quote PDF output (laravel-dompdf)",
+      "kind": "package-early",
+      "difficulty": "moderate",
+      "php_lines": 150,
+      "phase": 2,
+      "rust": "laravel-pdf",
+      "note": "laravel-pdf 0.5.0 dates from 2026-12-02 with 306 downloads; its CSS support is narrower, so quote layouts are retested.",
+      "basis": "imported in 3 application files and 0 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses; sized as half of a 300-line rewrite of the HTML-to-PDF call path",
+      "examples": [
+        "bootstrap/providers.php",
+        "packages/Webkul/Admin/src/Http/Controllers/Lead/QuoteController.php",
+        "packages/Webkul/Core/src/Traits/PDFHandler.php"
+      ]
+    },
+    {
+      "id": "package:diglactic/laravel-breadcrumbs",
+      "package": "diglactic/laravel-breadcrumbs",
+      "title": "Breadcrumb trails",
+      "kind": "package-early",
+      "difficulty": "low",
+      "php_lines": 75,
+      "phase": 2,
+      "rust": "laravel-breadcrumbs",
+      "note": "laravel-breadcrumbs 0.1.4 has 24 downloads; 77 trail definitions are registered again and rendering is checked.",
+      "basis": "imported in 2 application files and 0 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses",
+      "examples": [
+        "config/breadcrumbs.php",
+        "routes/breadcrumbs.php"
+      ]
+    },
+    {
+      "id": "package:enshrined/svg-sanitize",
+      "package": "enshrined/svg-sanitize",
+      "title": "SVG and HTML sanitising",
+      "kind": "package-crate",
+      "difficulty": "moderate",
+      "php_lines": 140,
+      "phase": 2,
+      "rust": "svg-hush, ammonia",
+      "note": "Uploaded SVG files pass through svg-hush and rich-text HTML through ammonia; allow-lists are matched to PHP.",
+      "basis": "imported in 1 application files and 0 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses; wiring sized as the 140-line Sanitizer trait",
+      "examples": [
+        "packages/Webkul/Core/src/Traits/Sanitizer.php"
+      ]
+    },
+    {
+      "id": "package:google/apiclient",
+      "package": "google/apiclient",
+      "title": "Google contacts sync (apiclient)",
+      "kind": "package-crate",
+      "difficulty": "moderate",
+      "php_lines": 260,
+      "phase": 2,
+      "rust": "oauth2, google-people1",
+      "note": "OAuth sign-in, token refresh and People API calls are rebuilt on the oauth2 and google-people1 crates.",
+      "basis": "imported in 4 application files and 0 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses; wiring sized as the three Google service classes (264 lines)",
+      "examples": [
+        "packages/Webkul/Admin/src/Http/Controllers/Settings/GoogleContactController.php",
+        "packages/Webkul/GoogleContact/src/Services/GoogleClientFactory.php",
+        "packages/Webkul/GoogleContact/src/Services/GoogleContactsService.php",
+        "packages/Webkul/GoogleContact/src/Services/TokenRefresher.php"
+      ]
+    },
+    {
+      "id": "package:maatwebsite/excel",
+      "package": "maatwebsite/excel",
+      "title": "Grid export to XLSX and CSV",
+      "kind": "package-crate",
+      "difficulty": "low",
+      "php_lines": 80,
+      "phase": 2,
+      "rust": "rust_xlsxwriter, csv",
+      "note": "One export class streams grid queries to XLSX or CSV through rust_xlsxwriter and csv.",
+      "basis": "imported in 2 application files and 0 test files (measured); wiring only",
+      "examples": [
+        "packages/Webkul/DataGrid/src/DataGrid.php",
+        "packages/Webkul/DataGrid/src/Exports/DataGridExport.php"
+      ]
+    },
+    {
+      "id": "package:mpdf/mpdf",
+      "package": "mpdf/mpdf",
+      "title": "Right-to-left PDF output (mpdf)",
+      "kind": "package-rewrite",
+      "difficulty": "high",
+      "php_lines": 400,
+      "phase": 2,
+      "rust": null,
+      "note": "Arabic and Hebrew quotes need bidirectional layout and glyph shaping, including the ar-php step, in the PDF engine.",
+      "basis": "imported in 2 application files and 0 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses; sized as the right-to-left path only, with glyph shaping (khaled.alshamaa/ar-php)",
+      "examples": [
+        "packages/Webkul/Admin/src/Http/Controllers/Lead/QuoteController.php",
+        "packages/Webkul/Core/src/Traits/PDFHandler.php"
+      ]
+    },
+    {
+      "id": "package:phpoffice/phpspreadsheet",
+      "package": "phpoffice/phpspreadsheet",
+      "title": "Import file reading (phpspreadsheet)",
+      "kind": "package-crate",
+      "difficulty": "low",
+      "php_lines": 120,
+      "phase": 2,
+      "rust": "calamine, rust_xlsxwriter, csv",
+      "note": "Imports read CSV, XLS and XLSX with calamine; error reports are written with rust_xlsxwriter.",
+      "basis": "imported in 3 application files and 0 test files (measured); wiring only",
+      "examples": [
+        "packages/Webkul/Core/src/Traits/Sanitizer.php",
+        "packages/Webkul/DataTransfer/src/Helpers/Import.php",
+        "packages/Webkul/DataTransfer/src/Helpers/Sources/Excel.php"
+      ]
+    },
+    {
+      "id": "package:smalot/pdfparser",
+      "package": "smalot/pdfparser",
+      "title": "PDF text extraction (pdfparser)",
+      "kind": "package-crate",
+      "difficulty": "low",
+      "php_lines": 60,
+      "phase": 2,
+      "rust": "pdf-extract, lopdf",
+      "note": "One service extracts text and images from an uploaded PDF for AI lead creation.",
+      "basis": "imported in 1 application files and 0 test files (measured); package size assumed (vendor/ not installed), sized for the part the application uses",
+      "examples": [
+        "packages/Webkul/Lead/src/Services/MagicAIService.php"
+      ]
+    },
+    {
+      "id": "package:webklex/laravel-imap",
+      "package": "webklex/laravel-imap",
+      "title": "IMAP inbox reader (laravel-imap)",
+      "kind": "package-crate",
+      "difficulty": "moderate",
+      "php_lines": 150,
+      "phase": 2,
+      "rust": "async-imap, mail-parser",
+      "note": "One inbound processor reads folders, messages and attachments; rebuilt on async-imap and mail-parser.",
+      "basis": "imported in 3 application files and 0 test files (measured); wiring only",
+      "examples": [
+        "config/imap.php",
+        "packages/Webkul/Email/src/InboundEmailProcessor/WebklexImapEmailProcessor.php",
+        "packages/Webkul/Email/src/Repositories/AttachmentRepository.php"
+      ]
+    },
+    {
+      "id": "package:pusher/pusher-php-server",
+      "package": "pusher/pusher-php-server",
+      "title": "Hosted Pusher delivery option",
+      "kind": "package-rewrite",
+      "difficulty": "low",
+      "php_lines": 120,
+      "phase": 2,
+      "rust": null,
+      "note": "Laravel Rust broadcasts to Reverb only; signed publishing to hosted Pusher is written for that optional driver.",
+      "basis": "configuration-only driver, not imported by any file (checked by hand); sized as a signed HTTP publish client"
+    }
+  ],
+  "benefits": [
+    {
+      "title": "Compile-time checks on permissions and scope",
+      "text": "Permission keys and per-user record visibility are strings checked at run time; as Rust enums, a misspelt or unhandled value fails the build instead of reaching production."
+    },
+    {
+      "title": "Typed custom attributes",
+      "text": "Leads, contacts, products and quotes read user-defined fields by name at run time; typed values make a missing or mistyped field a handled case rather than a null."
+    },
+    {
+      "title": "Lower memory for long-running processes",
+      "text": "Queue workers, the inbound mail reader and the optional websocket server run continuously; each becomes a task inside one Rust process instead of a separate PHP process."
+    },
+    {
+      "title": "Faster bulk imports and grid exports",
+      "text": "Imports and exports process spreadsheets row by row in batches; this CPU-bound work is where compiled code differs most from interpreted PHP."
+    }
+  ],
+  "risks": [
+    {
+      "title": "Extensions built for the PHP module system",
+      "text": "Krayin extensions are PHP packages that hook into about 1,100 view events and swappable models; none load into a Rust build, so each extension in use is a separate port."
+    },
+    {
+      "title": "Data written by PHP",
+      "text": "Two Google token columns are encrypted by PHP and their readability from Laravel Rust is unverified; file sessions do not carry over, so users sign in again at cutover."
+    },
+    {
+      "title": "Translation layer absent from the framework",
+      "text": "Nearly every screen depends on translations; the one Rust port found has a single release and 45 downloads, so the team owns this code."
+    },
+    {
+      "title": "Interface behaviour outside the test suite",
+      "text": "The roughly 390 tests concentrate on access control and input handling; the Vue-driven screens have little automated coverage, so parity there rests on manual comparison."
+    },
+    {
+      "title": "Framework in beta",
+      "text": "Laravel Rust 0.4.0 is the tenth release since 2026-11-29 and each minor release has carried breaking changes; upgrade work recurs during the migration."
+    }
+  ],
+  "questions": [
+    "Which Krayin extensions (REST API, WhatsApp, VoIP and others) are installed in production?",
+    "Which of the 10 locales are in use, and are the right-to-left ones required at cutover?",
+    "Can outbound mail move to SES or Resend, or is a customer-configured SMTP relay required?",
+    "How much production Rust experience does the team that would review the agents have?"
+  ],
+  "covered": {
+    "note": "Packages that need no work item. Listed so the report can count them.",
+    "builtin": [
+      "guzzlehttp/guzzle",
+      "laravel/framework",
+      "laravel/reverb"
+    ],
+    "not_needed": [
+      "laravel/tinker",
+      "laravel/ui",
+      "prettus/l5-repository",
+      "barryvdh/laravel-debugbar",
+      "fakerphp/faker",
+      "krayin/krayin-package-generator",
+      "larastan/larastan",
+      "laravel/pint",
+      "laravel/sail",
+      "mockery/mockery",
+      "nunomaduro/collision",
+      "pestphp/pest",
+      "pestphp/pest-plugin-laravel",
+      "phpstan/phpstan",
+      "phpunit/phpunit",
+      "rector/rector",
+      "spatie/laravel-ignition",
+      "konekt/concord",
+      "laravel/sanctum",
+      "league/fractal",
+      "khaled.alshamaa/ar-php"
+    ],
+    "unreferenced": [],
+    "unreferenced_note": "Runtime packages with no Rust equivalent on record that no application file imports. Check each (configuration-only drivers, Blade tags and non-namespaced classes are not detected); add a work item if it is used, otherwise leave it here."
+  }
+}

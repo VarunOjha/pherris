@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "collected_on": "2026-12-16",
+  "note": "Published evidence for what a move to Laravel Rust buys. Every figure is someone's measurement of small reference applications, not a prediction for the assessed application. A report quotes these as reference points and says so.",
+  "memory": {
+    "headline": "Memory remains nearly flat as concurrency grows: requests are async tasks in one process rather than one PHP worker each.",
+    "measurements": [
+      {
+        "who": "Laravel (official benchmark)",
+        "setup": "Laravel Cloud 4 GiB instance, read-only API, steady 50 requests/s",
+        "rust": "16 MB",
+        "php": "134 MB (Octane)",
+        "source": "https://laravel.com/blog/laravel-rust-benchmark"
+      },
+      {
+        "who": "Laravel (official benchmark)",
+        "setup": "same, at peak error-free throughput",
+        "rust": "179 MB at 1,774 requests/s",
+        "php": "481 MB at 97 requests/s",
+        "source": "https://laravel.com/blog/laravel-rust-benchmark"
+      },
+      {
+        "who": "HyScaler (independent)",
+        "setup": "one pinned CPU core, 200 requests/s",
+        "rust": "25.5 MB",
+        "php": "49.7 MB (PHP-FPM, 4 children), 185.2 MB (Octane, 4 workers)",
+        "source": "https://hyscaler.com/insights/laravel-rust-install-guide/"
+      },
+      {
+        "who": "PHerris reference benchmark",
+        "setup": "starter applications in Docker, peak memory (PSS) at 8 / 32 / 128 concurrent requests, Laravel Rust 0.3.0",
+        "rust": "47 / 52 / 59 MB",
+        "php": "PHP-FPM 64 / 123 / 335 MB; Octane 316 / 443 / 737 MB",
+        "source": "PHerris, 2026-12-16, two runs"
+      }
+    ],
+    "caveat": "Against PHP-FPM the gap is small at low concurrency and widens with worker count."
+  },
+  "safety": {
+    "headline": "Entire classes of production defects become compile errors.",
+    "points": [
+      {
+        "text": "Column names, relationships, validated inputs, authorization checks and secrets are verified at compile time.",
+        "source": "https://laravel.com/blog/introducing-laravel-for-rust"
+      },
+      {
+        "text": "Input structs must declare who may submit them or the code does not compile; SQL injection is prevented by construction; mass assignment is prevented by the type system.",
+        "source": "https://laravel.com/blog/introducing-laravel-for-rust"
+      },
+      {
+        "text": "Rust itself rules out null dereferences, data races and use-after-free without a garbage collector.",
+        "source": "Rust language guarantee"
+      }
+    ],
+    "caveat": "Types do not catch wrong business logic: a well-typed program can still query the wrong records or authorize the wrong user (Better Stack)."
+  },
+  "performance": {
+    "headline": "Higher throughput per instance and lower CPU at equal load.",
+    "measurements": [
+      {
+        "who": "Laravel (official benchmark)",
+        "setup": "steady 50 requests/s",
+        "rust": "4.2% CPU, p99 117 ms",
+        "php": "52.4% CPU, p99 127 ms",
+        "source": "https://laravel.com/blog/laravel-rust-benchmark"
+      },
+      {
+        "who": "Laravel (official benchmark)",
+        "setup": "peak error-free throughput on one 4 GiB instance",
+        "rust": "1,774 requests/s",
+        "php": "97 requests/s",
+        "source": "https://laravel.com/blog/laravel-rust-benchmark"
+      }
+    ],
+    "caveat": "The 18x headline is disputed: it comes from intentionally simple applications, and at ordinary load the latency difference is small. Laravel says the framework is not primarily about speed."
+  },
+  "costs_beyond_the_port": [
+    {
+      "text": "Pre-1.0 framework: releases may break APIs, so upgrade effort continues until 1.0 (no official date).",
+      "source": "https://laravel.com/rust/docs/upgrading"
+    },
+    {
+      "text": "Reviewers need working Rust proficiency (ownership, error handling, async).",
+      "source": "https://betterstack.com/community/guides/scaling-php/laravel-rust-framework-beta/"
+    },
+    {
+      "text": "Slower builds (about 3 minutes cold against 27 seconds for PHP) and a young package ecosystem.",
+      "source": "https://laravel.com/blog/laravel-rust-benchmark"
+    }
+  ]
+}

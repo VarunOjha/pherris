@@ -1,0 +1,223 @@
+{
+  "schema": 2,
+  "framework": "Laravel Rust",
+  "crate": "laravel-rust",
+  "checked_version": "0.4.0",
+  "checked_on": "2026-12-16",
+  "stability": "Laravel Rust has been in public beta since 2026-12-01; releases before 1.0 may break APIs.",
+  "sources": {
+    "docs": "https://laravel.com/rust/docs",
+    "repository": "https://github.com/laravel/rust-framework",
+    "releases": "https://crates.io/crates/laravel-rust",
+    "upgrade_guide": "https://laravel.com/rust/docs/upgrading",
+    "versioned_docs": "https://raw.githubusercontent.com/laravel/rust-framework/v<version>/docs/<page>.md (upgrade.md lists what changed in each release)"
+  },
+  "note": "What Laravel Rust does differently from Laravel PHP, or does not have, as checked against the documentation and source of the version above. The assess skill re-checks each entry that matters against the current release, because the gaps close from release to release.",
+  "components": {
+    "data": {
+      "title": "Data model",
+      "kind": "port",
+      "difficulty": "moderate",
+      "what": "Eloquent models, relationships, migrations and factories become typed #[model] structs and Rust migrations.",
+      "challenge": "Models are typed structs on SQLx: no lazy loading (every relationship is loaded explicitly), no $fillable, no dynamic attributes. Observers become model hooks and listeners. Migrations are forward-only and compiled into the binary."
+    },
+    "logic": {
+      "title": "Business logic",
+      "kind": "port",
+      "difficulty": "moderate",
+      "what": "Services, actions and helpers; facades and loosely typed PHP become explicit types and error handling.",
+      "challenge": "Plain code translates well; facades, magic methods and nullable-everything PHP have to become explicit types and error handling."
+    },
+    "background": {
+      "title": "Jobs, events and commands",
+      "kind": "port",
+      "difficulty": "moderate",
+      "what": "Queued jobs, events, listeners, commands and the schedule; queues are drained at cutover.",
+      "challenge": "Queues, events and scheduling exist in Laravel Rust; payloads serialized by PHP workers cannot be read by Rust workers, so queues are drained at cutover."
+    },
+    "messages": {
+      "title": "Mail and notifications",
+      "kind": "port",
+      "difficulty": "moderate",
+      "what": "Mailables and notifications; templates are rewritten with the views.",
+      "challenge": "Mail and notifications exist; Resend and SES are first-party, raw SMTP is not bundled by default. Message templates are rewritten with the views."
+    },
+    "http": {
+      "title": "HTTP layer",
+      "kind": "port",
+      "difficulty": "moderate",
+      "what": "Controllers become async handlers; validation moves into typed input structs.",
+      "challenge": "Controllers become async handlers; validation moves into typed input structs; API resource classes become Serialize structs."
+    },
+    "views": {
+      "title": "Blade views",
+      "kind": "adapt",
+      "difficulty": "moderate",
+      "what": "Blade templates, layouts and components are rewritten as MiniJinja templates.",
+      "challenge": "Laravel Rust does not run Blade. Views use Jinja syntax (MiniJinja) or Inertia pages: every directive, component and slot is rewritten, and PHP expressions inside templates move into handlers."
+    },
+    "livewire": {
+      "title": "Livewire components",
+      "kind": "rewrite",
+      "difficulty": "high",
+      "what": "Livewire components are rebuilt as Inertia pages or server-rendered views.",
+      "challenge": "There is no Livewire for Laravel Rust. Server-held component state has to be redesigned as client state plus endpoints."
+    },
+    "config": {
+      "title": "Configuration and bootstrap",
+      "kind": "port",
+      "difficulty": "low",
+      "what": "Configuration becomes typed structs; most provider code moves into the application bootstrap.",
+      "challenge": "Configuration becomes typed structs read from the environment; most provider code disappears or moves into src/app.rs."
+    },
+    "tests": {
+      "title": "Test suite",
+      "kind": "port",
+      "difficulty": "low",
+      "what": "Feature and unit tests are ported as the acceptance criteria for each phase.",
+      "challenge": "Tests are the acceptance criteria for every phase. HTTP tests port directly; tests that mock facades or reach into the container are rewritten."
+    }
+  },
+  "features": [
+    {
+      "id": "soft-deletes",
+      "title": "Soft deletes",
+      "kind": "rewrite",
+      "difficulty": "moderate",
+      "base_lines": 400,
+      "per_use_lines": 15,
+      "detect": [
+        {
+          "in": "php",
+          "pattern": "\\buse\\s+(\\w+\\s*,\\s*)*SoftDeletes\\b|(->|::)(withTrashed|onlyTrashed|withoutTrashed)\\(|->forceDelete\\(|->restore\\(\\)|->trashed\\(\\)"
+        }
+      ],
+      "challenge": "Laravel Rust has no SoftDeletes: no trashed scopes, restore or force delete. Every query on a soft-deleted model silently changes meaning unless it is rewritten.",
+      "approach": "A soft-delete layer is written once (scope, delete-as-update, restore) and applied to every affected model and query.",
+      "source": "https://github.com/laravel/rust-framework/issues/897 (closed as not planned, 2026-12-04)"
+    },
+    {
+      "id": "localization",
+      "title": "Translations and locales",
+      "kind": "rewrite",
+      "difficulty": "moderate",
+      "base_lines": 800,
+      "per_use_lines": 0.25,
+      "detect": [
+        {
+          "in": "php",
+          "pattern": "\\b__\\(|\\btrans\\(|\\btrans_choice\\(|\\bLang::"
+        },
+        {
+          "in": "blade",
+          "pattern": "@lang\\(|\\b__\\(|\\btrans\\(|\\btrans_choice\\("
+        }
+      ],
+      "challenge": "Laravel Rust 0.4.0 has no translation files, __() helper, pluralization or locale handling; built-in validation messages are English.",
+      "approach": "A translation loader, helper and locale middleware are written once; language files are reused as data.",
+      "source": "https://github.com/laravel/rust-framework/issues/1271 (open)"
+    },
+    {
+      "id": "smtp",
+      "title": "SMTP mail transport",
+      "kind": "adapt",
+      "difficulty": "low",
+      "base_lines": 200,
+      "per_use_lines": 0,
+      "detect": [
+        {
+          "in": "php",
+          "pattern": "env\\(\\s*['\"]MAIL_(MAILER|DRIVER)['\"]\\s*,\\s*['\"]smtp['\"]"
+        }
+      ],
+      "challenge": "Laravel Rust does not bundle an SMTP transport; Resend and SES are first-party.",
+      "approach": "Move to a supported mail service, or write a custom transport on a Rust SMTP crate.",
+      "source": "https://laravel.com/rust/docs/mail"
+    },
+    {
+      "id": "cache-tags",
+      "title": "Cache tags",
+      "kind": "adapt",
+      "difficulty": "low",
+      "base_lines": 80,
+      "per_use_lines": 10,
+      "detect": [
+        {
+          "in": "php",
+          "pattern": "Cache::tags\\(|cache\\(\\)->tags\\("
+        }
+      ],
+      "challenge": "The cache has no tags, so tagged flushes have no equivalent.",
+      "approach": "Tags are replaced with versioned key prefixes.",
+      "source": "https://laravel.com/rust/docs/cache"
+    },
+    {
+      "id": "macros",
+      "title": "Runtime macros and mixins",
+      "kind": "adapt",
+      "difficulty": "low",
+      "base_lines": 0,
+      "per_use_lines": 20,
+      "detect": [
+        {
+          "in": "php",
+          "pattern": "::macro\\(|::mixin\\("
+        }
+      ],
+      "challenge": "PHP adds methods to framework classes at run time; Rust cannot.",
+      "approach": "Each macro becomes an extension trait or a function.",
+      "source": "language difference"
+    },
+    {
+      "id": "number-helpers",
+      "title": "Number formatting helpers",
+      "kind": "rewrite",
+      "difficulty": "low",
+      "base_lines": 150,
+      "per_use_lines": 2,
+      "detect": [
+        {
+          "in": "php",
+          "pattern": "\\bNumber::(format|currency|fileSize|abbreviate|forHumans|ordinal|percentage|spell)\\("
+        }
+      ],
+      "challenge": "There is no counterpart to Illuminate\\Support\\Number.",
+      "approach": "The formatters in use are implemented directly.",
+      "source": "https://laravel.com/rust/docs/strings"
+    },
+    {
+      "id": "prunable",
+      "title": "Prunable models",
+      "kind": "rewrite",
+      "difficulty": "low",
+      "base_lines": 60,
+      "per_use_lines": 20,
+      "detect": [
+        {
+          "in": "php",
+          "pattern": "\\buse\\s+(Mass)?Prunable\\b"
+        }
+      ],
+      "challenge": "There is no Prunable trait or model:prune command.",
+      "approach": "A scheduled command runs each model's prune query.",
+      "source": "https://laravel.com/rust/docs/models"
+    },
+    {
+      "id": "sql-server",
+      "title": "Microsoft SQL Server",
+      "kind": "rewrite",
+      "difficulty": "very-high",
+      "base_lines": 4000,
+      "per_use_lines": 0,
+      "detect": [
+        {
+          "in": "env",
+          "pattern": "^DB_CONNECTION=sqlsrv"
+        }
+      ],
+      "challenge": "Laravel Rust supports SQLite, PostgreSQL, MySQL and MariaDB. There is no SQL Server driver.",
+      "approach": "Move to a supported database engine first, or wait for upstream support.",
+      "source": "https://laravel.com/rust/docs/database"
+    }
+  ]
+}

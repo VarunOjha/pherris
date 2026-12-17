@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>krayin/laravel-crm: Laravel Rust migration assessment</title><style>
+:root{--ink:#1d1a17;--soft:#5f5953;--line:#e6e0d8;--paper:#fff;--wash:#f7f4ef;--rust:#b7410e;
+--port:#3f7d5c;--adapt:#c98a14;--rewrite:#b7410e;--package-rewrite:#7c2d12;--package-early:#8a5a9e;--package-crate:#4a78a8}
+*{box-sizing:border-box}
+html{background:var(--wash)}
+body{margin:0 auto;max-width:960px;padding:40px 44px 56px;background:var(--paper);color:var(--ink);
+font:14.5px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:30px;line-height:1.15;margin:6px 0 6px;letter-spacing:-.02em}
+h1 span{color:var(--rust)}
+h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);margin:38px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);font-weight:650}
+h3{font-size:14.5px;margin:0 0 3px}
+p{margin:0 0 8px}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--rust);font-weight:650}
+.meta{color:var(--soft);font-size:13px}
+.verdict{margin:22px 0 0;padding:20px 22px;border:1px solid var(--line);border-left:5px solid var(--tone);border-radius:6px;background:var(--wash)}
+.verdict .labels{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:10px}
+.label small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.label b{font-size:17px}
+.label b.tone{color:var(--tone)}
+.headline{font-size:19px;line-height:1.3;font-weight:650;margin:0 0 6px;letter-spacing:-.01em}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:13px 14px}
+.kpi small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.kpi b{display:block;font-size:25px;letter-spacing:-.02em;margin:2px 0 1px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--soft);line-height:1.35;display:block}
+.caption{font-size:12.5px;color:var(--soft);margin-top:8px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{border:1px solid var(--line);border-radius:6px;padding:13px 14px;font-size:13.5px}
+.card .fig{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--soft)}
+.card .fig b{color:var(--ink)}
+ul{margin:0;padding-left:18px}
+li{margin-bottom:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:16px}
+.two h3{font-size:12.5px;color:var(--soft);font-weight:650;margin-bottom:6px}
+.stack{display:flex;height:26px;border-radius:5px;overflow:hidden;margin:4px 0 12px}
+.stack i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);font-weight:650;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td .sub{display:block;color:var(--soft);font-size:12.5px;line-height:1.4;margin-top:1px}
+tr.total td{font-weight:650;border-top:2px solid var(--ink);border-bottom:0}
+.tag{display:inline-block;font-size:11.5px;font-weight:650;padding:1px 8px;border-radius:99px;color:#fff;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
+.diff{font-size:12.5px;white-space:nowrap}
+.diff.high,.diff.very-high{color:var(--rust);font-weight:650}
+.line{font-size:13px;color:var(--soft);margin-top:10px}
+.foot{margin-top:34px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--soft)}
+.foot a{color:inherit}
+tr,.card,.kpi,.verdict,li{break-inside:avoid}
+h2{break-after:avoid}
+table.work td:first-child{width:56%}
+.deps td:first-child{width:44%}.deps td{padding-top:5px;padding-bottom:5px}
+table.work th,table.work td{padding-left:6px;padding-right:6px}
+@page{size:auto;margin:14mm 13mm}
+@media print{html{background:#fff}.foot{margin-top:10px;padding-top:6px;font-size:10px}body{max-width:none;padding:0;font-size:11.5px;line-height:1.42}h2{margin:20px 0 8px;font-size:10.5px}.kpi b{font-size:19px}h1{font-size:23px}.headline{font-size:15.5px}table,.card{font-size:11px}td .sub,.card .fig,.caption,.line,.kpi span{font-size:10.5px}td{padding:5px 6px}.deps td{padding-top:3px;padding-bottom:3px}.verdict{padding:14px 16px;margin-top:14px}.label b{font-size:14px}th{font-size:9.5px}.tag{font-size:9.5px}.diff{font-size:10.5px}.two h3{font-size:10.5px}h3{font-size:12px}}
+@media (max-width:720px){body{padding:22px 16px}.kpis{grid-template-columns:1fr 1fr}.cols,.two{grid-template-columns:1fr}}
+</style></head>
+<body style="--tone:#3f7d5c">
+<header>
+<div class="eyebrow">Migration assessment</div>
+<h1>krayin/laravel-crm <span>→</span> Laravel Rust</h1>
+<div class="meta">Krayin CRM: an open-source customer relationship manager for leads, contacts, quotes, products, email and workflow automation.</div>
+<div class="meta">2026-12-17 · from Laravel PHP ^12.0 to Laravel Rust 0.4.0 · 113,013 lines of PHP assessed</div>
+</header>
+
+<section class="verdict">
+<div class="labels">
+<div class="label"><small>Feasibility</small><b class="tone">Feasible</b></div>
+<div class="label"><small>Difficulty</small><b>High</b></div>
+</div>
+<p class="headline">The migration is feasible on Laravel Rust 0.4.0; no sign-in or access-control path depends on a rewrite.</p>
+<p>Sign-in uses the framework session guard and permissions are application code, so both port directly. The largest cost is 290 Blade views with inline Vue components, rewritten as MiniJinja templates. Translations for 10 locales and right-to-left PDF output are the only high-difficulty rewrites.</p>
+</section>
+
+<section>
+<div class="kpis">
+<div class="kpi"><small>Engineer time</small><b>695 h</b><span>directing and reviewing agents</span></div>
+<div class="kpi"><small>Duration</small><b>12 weeks</b><span>assuming 2 engineers on it</span></div>
+<div class="kpi"><small>Agent cost</small><b>$597</b><span>1.4B tokens on Claude Opus 5.5</span></div>
+<div class="kpi"><small>No mature Rust equivalent</small><b>11%</b><span>share of total effort</span></div>
+</div>
+<p class="caption">Indicative estimate. Agent cost covers model usage only; engineer time is not priced.</p>
+</section>
+
+<section>
+<h2>Rationale</h2>
+<div class="cols">
+<div class="card"><h3>Lower memory use</h3>Memory remains nearly flat as concurrency grows: requests are async tasks in one process rather than one PHP worker each.<div class="fig"><b>16 MB</b> against <b>134 MB (Octane)</b> on PHP. Laravel (official benchmark).</div></div>
+<div class="card"><h3>Type and memory safety</h3>Entire classes of production defects become compile errors.<div class="fig">Column names, relationships, validated inputs, authorization checks and secrets are verified at compile time.</div></div>
+<div class="card"><h3>Higher throughput</h3>Higher throughput per instance and lower CPU at equal load.<div class="fig"><b>1,774 requests/s</b> against <b>97 requests/s</b> on PHP. Laravel (official benchmark).</div></div>
+</div>
+<div class="two">
+<div><h3>Expected gains for this application</h3><ul><li><b>Compile-time checks on permissions and scope.</b> Permission keys and per-user record visibility are strings checked at run time; as Rust enums, a misspelt or unhandled value fails the build instead of reaching production.</li><li><b>Typed custom attributes.</b> Leads, contacts, products and quotes read user-defined fields by name at run time; typed values make a missing or mistyped field a handled case rather than a null.</li><li><b>Lower memory for long-running processes.</b> Queue workers, the inbound mail reader and the optional websocket server run continuously; each becomes a task inside one Rust process instead of a separate PHP process.</li><li><b>Faster bulk imports and grid exports.</b> Imports and exports process spreadsheets row by row in batches; this CPU-bound work is where compiled code differs most from interpreted PHP.</li></ul></div>
+<div><h3>Ongoing costs</h3><ul><li>Pre-1.0 framework: releases may break APIs, so upgrade effort continues until 1.0 (no official date).</li><li>Reviewers need working Rust proficiency (ownership, error handling, async).</li><li>Slower builds (about 3 minutes cold against 27 seconds for PHP) and a young package ecosystem.</li></ul></div>
+</div>
+<p class="caption">Reference figures are published measurements of small applications, not forecasts for this one.</p>
+</section>
+
+<section>
+<h2>Effort by type of work</h2>
+<div class="stack"><i style="width:48.06%;background:var(--port)" title="Direct port"></i><i style="width:37.78%;background:var(--adapt)" title="Port with redesign"></i><i style="width:5.22%;background:var(--rewrite)" title="Native rewrite"></i><i style="width:3.88%;background:var(--package-rewrite)" title="Package rewrite"></i><i style="width:2.01%;background:var(--package-early)" title="Early-stage Rust crate"></i><i style="width:3.05%;background:var(--package-crate)" title="Established Rust crate"></i></div>
+<table>
+<tr><th>Type of work</th><th class="n">Share</th><th class="n">Engineer time</th><th class="n">Tokens</th><th class="n">Agent cost</th></tr>
+<tr><td><span class="dot" style="background:var(--port)"></span><b>Direct port</b><span class="sub">Laravel Rust provides the same concept; the code is translated.</span></td><td class="n">48%</td><td class="n">260 h</td><td class="n">638M</td><td class="n">$277</td></tr><tr><td><span class="dot" style="background:var(--adapt)"></span><b>Port with redesign</b><span class="sub">Laravel Rust takes a different approach; the code is redesigned during the port.</span></td><td class="n">38%</td><td class="n">205 h</td><td class="n">595M</td><td class="n">$258</td></tr><tr><td><span class="dot" style="background:var(--rewrite)"></span><b>Native rewrite</b><span class="sub">No framework equivalent; implemented from scratch in Rust.</span></td><td class="n">5%</td><td class="n">28 h</td><td class="n">53M</td><td class="n">$23</td></tr><tr><td><span class="dot" style="background:var(--package-rewrite)"></span><b>Package rewrite</b><span class="sub">No Rust equivalent of the package; the functionality in use is implemented in Rust.</span></td><td class="n">4%</td><td class="n">21 h</td><td class="n">16M</td><td class="n">under $10</td></tr><tr><td><span class="dot" style="background:var(--package-early)"></span><b>Early-stage Rust crate</b><span class="sub">A Rust port exists but is immature; it is adopted, verified and completed.</span></td><td class="n">2%</td><td class="n">11 h</td><td class="n">3M</td><td class="n">under $10</td></tr><tr><td><span class="dot" style="background:var(--package-crate)"></span><b>Established Rust crate</b><span class="sub">An established Rust crate replaces the package; integration only.</span></td><td class="n">3%</td><td class="n">17 h</td><td class="n">7M</td><td class="n">under $10</td></tr>
+<tr><td><span class="dot" style="background:var(--line)"></span><b>Verification and cutover</b><span class="sub">Parallel running, data compatibility checks and the switch-over (15% allowance).</span></td><td class="n"></td><td class="n">82 h</td><td class="n">66M</td><td class="n">$28</td></tr>
+<tr class="total"><td>Total, including phase planning</td><td class="n"></td><td class="n">695 h</td><td class="n">1.4B</td><td class="n">$597</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Application code</h2>
+<table class="work">
+<tr><th>Part</th><th>Work</th><th>Difficulty</th><th class="n">PHP lines</th><th class="n">Engineer</th><th class="n">Agent cost</th></tr>
+<tr><td><b>Data model</b><span class="sub">Six record types resolve user-defined attributes by name at run time; these become typed structs plus a value map.</span></td><td><span class="tag" style="background:var(--port)">Direct port</span></td><td class="diff high">High</td><td class="n">7,778</td><td class="n">52 h</td><td class="n">$56</td></tr><tr><td><b>Business logic</b><span class="sub">43 repositories, importers, workflow automation and reporting helpers become typed services.</span></td><td><span class="tag" style="background:var(--port)">Direct port</span></td><td class="diff moderate">Moderate</td><td class="n">18,453</td><td class="n">76 h</td><td class="n">$84</td></tr><tr><td><b>Data grids and dynamic queries</b><span class="sub">23 grids build filters, sorting and exports from request input; each becomes a typed query builder.</span></td><td><span class="tag" style="background:var(--port)">Direct port</span></td><td class="diff high">High</td><td class="n">5,050</td><td class="n">35 h</td><td class="n">$37</td></tr><tr><td><b>Jobs, events and commands</b><span class="sub">9 queued jobs, 4 commands and the event listeners; inbound mail and imports run as scheduled or queued work.</span></td><td><span class="tag" style="background:var(--port)">Direct port</span></td><td class="diff moderate">Moderate</td><td class="n">1,567</td><td class="n">9 h</td><td class="n">under $10</td></tr><tr><td><b>Mail and notifications</b><span class="sub">Mail classes and notifications; workflow emails use user-edited templates stored in the database.</span></td><td><span class="tag" style="background:var(--port)">Direct port</span></td><td class="diff moderate">Moderate</td><td class="n">991</td><td class="n">6 h</td><td class="n">under $10</td></tr><tr><td><b>HTTP layer</b><span class="sub">257 routes behind one session guard and a permission middleware; controllers become async handlers.</span></td><td><span class="tag" style="background:var(--port)">Direct port</span></td><td class="diff moderate">Moderate</td><td class="n">11,649</td><td class="n">49 h</td><td class="n">$53</td></tr><tr><td><b>Blade views</b><span class="sub">290 Blade files with Vue components inline; script blocks carry over, markup and 2,257 component tags are rewritten.</span></td><td><span class="tag" style="background:var(--adapt)">Port with redesign</span></td><td class="diff moderate">Moderate</td><td class="n">37,737</td><td class="n">200 h</td><td class="n">$257</td></tr><tr><td><b>Configuration and bootstrap</b><span class="sub">Configuration, 42 providers and the web and command-line installer bootstrap.</span></td><td><span class="tag" style="background:var(--port)">Direct port</span></td><td class="diff low">Low</td><td class="n">5,514</td><td class="n">16 h</td><td class="n">$15</td></tr><tr><td><b>Test suite</b><span class="sub">About 390 Pest tests, most on access control and input handling, become the acceptance suite.</span></td><td><span class="tag" style="background:var(--port)">Direct port</span></td><td class="diff low">Low</td><td class="n">7,396</td><td class="n">20 h</td><td class="n">$20</td></tr><tr><td><b>SMTP mail transport</b><span class="sub">SMTP is the default mailer; a custom transport is written on the lettre crate.</span></td><td><span class="tag" style="background:var(--adapt)">Port with redesign</span></td><td class="diff low">Low</td><td class="n">200</td><td class="n">5 h</td><td class="n">under $10</td></tr>
+</table>
+</section>
+
+<section>
+<h2>No mature Rust equivalent</h2>
+<p class="line" style="margin:0 0 8px">None of these prevents the migration. Each is implemented natively in Rust, or built on an immature crate that must first be verified.</p>
+<table class="work">
+<tr><th>Capability</th><th>Difficulty</th><th class="n">Lines</th><th class="n">Engineer</th><th class="n">Agent cost</th></tr>
+<tr><td><b>Translations and locales</b> <span class="tag" style="background:var(--rewrite)">Native rewrite</span><span class="sub">10 locales, two of them right-to-left, on nearly every screen; a loader, helper and locale middleware are written.</span></td><td class="diff high">High</td><td class="n">1,430</td><td class="n">28 h</td><td class="n">$23</td></tr><tr><td><b>4 smaller items</b><span class="sub">Right-to-left PDF output (mpdf), Quote PDF output (laravel-dompdf), Hosted Pusher delivery option, Breadcrumb trails</span></td><td></td><td class="n">745</td><td class="n">32 h</td><td class="n">under $10</td></tr>
+<tr class="total"><td>Total, 5 items</td><td></td><td></td><td class="n">60 h</td><td class="n">$31</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Dependencies with an established Rust replacement</h2>
+<table class="work deps">
+<tr><th>Dependency</th><th>Rust replacement</th><th class="n">Engineer</th><th class="n">Agent cost</th></tr>
+<tr><td><b>Google contacts sync (apiclient)</b></td><td>oauth2, google-people1</td><td class="n">3 h</td><td class="n">under $10</td></tr><tr><td><b>IMAP inbox reader (laravel-imap)</b></td><td>async-imap, mail-parser</td><td class="n">3 h</td><td class="n">under $10</td></tr><tr><td><b>SVG and HTML sanitising</b></td><td>svg-hush, ammonia</td><td class="n">3 h</td><td class="n">under $10</td></tr><tr><td><b>Import file reading (phpspreadsheet)</b></td><td>calamine, rust_xlsxwriter, csv</td><td class="n">3 h</td><td class="n">under $10</td></tr><tr><td><b>Grid export to XLSX and CSV</b></td><td>rust_xlsxwriter, csv</td><td class="n">2 h</td><td class="n">under $10</td></tr><tr><td><b>PDF text extraction (pdfparser)</b></td><td>pdf-extract, lopdf</td><td class="n">2 h</td><td class="n">under $10</td></tr><tr><td><b>3 further packages</b></td><td>Covered by the framework</td><td class="n">none</td><td class="n">none</td></tr><tr><td><b>21 packages</b></td><td>Not required after migration</td><td class="n">none</td><td class="n">none</td></tr>
+<tr class="total"><td>Total integration</td><td></td><td class="n">17 h</td><td class="n">under $10</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Phased plan</h2>
+<table class="work">
+<tr><th>Phase</th><th class="n">Engineer</th><th class="n">Tokens</th><th class="n">Cost</th></tr>
+<tr><td><b>1. Foundation</b><span class="sub">The Rust application boots against a copy of the production database. <b>Exit:</b> Models load production data and migrations reproduce the schema.</span></td><td class="n">81 h</td><td class="n">165M</td><td class="n">$72</td></tr><tr><td><b>2. Native rewrites</b><span class="sub">Capabilities without a mature Rust equivalent exist as tested Rust code. <b>Exit:</b> Each rewrite passes tests derived from the PHP behaviour.</span></td><td class="n">96 h</td><td class="n">81M</td><td class="n">$35</td></tr><tr><td><b>3. Business logic</b><span class="sub">Services, jobs, events and messages run in Rust. <b>Exit:</b> Background work produces the same results as PHP on the same inputs.</span></td><td class="n">140 h</td><td class="n">305M</td><td class="n">$132</td></tr><tr><td><b>4. HTTP and interface</b><span class="sub">Every route is served from Rust with an unchanged contract. <b>Exit:</b> The ported test suite passes and responses match PHP on recorded traffic.</span></td><td class="n">285 h</td><td class="n">761M</td><td class="n">$330</td></tr><tr><td><b>5. Verification and cutover</b><span class="sub">Both applications run side by side, then traffic moves to Rust. <b>Exit:</b> Rust has served production traffic for an agreed period and PHP is retired.</span></td><td class="n">96 h</td><td class="n">66M</td><td class="n">$28</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Risks and open questions</h2>
+<div class="two" style="margin-top:0">
+<div><ul><li><b>Extensions built for the PHP module system.</b> Krayin extensions are PHP packages that hook into about 1,100 view events and swappable models; none load into a Rust build, so each extension in use is a separate port.</li><li><b>Data written by PHP.</b> Two Google token columns are encrypted by PHP and their readability from Laravel Rust is unverified; file sessions do not carry over, so users sign in again at cutover.</li><li><b>Translation layer absent from the framework.</b> Nearly every screen depends on translations; the one Rust port found has a single release and 45 downloads, so the team owns this code.</li><li><b>Interface behaviour outside the test suite.</b> The roughly 390 tests concentrate on access control and input handling; the Vue-driven screens have little automated coverage, so parity there rests on manual comparison.</li><li><b>Framework in beta.</b> Laravel Rust 0.4.0 is the tenth release since 2026-11-29 and each minor release has carried breaking changes; upgrade work recurs during the migration.</li></ul></div>
+<div><h3>Open questions</h3><ul><li>Which Krayin extensions (REST API, WhatsApp, VoIP and others) are installed in production?</li><li>Which of the 10 locales are in use, and are the right-to-left ones required at cutover?</li><li>Can outbound mail move to SES or Resend, or is a customer-configured SMTP relay required?</li><li>How much production Rust experience does the team that would review the agents have?</li></ul></div>
+</div>
+<p class="line"><b>Reassess when:</b> Laravel Rust ships a translation layer, or a Rust PDF crate with right-to-left layout matures; each removes one of the two high-difficulty rewrites.</p>
+</section>
+
+<section>
+<h2>Basis of estimate</h2>
+<div class="two" style="margin-top:0">
+<div style="font-size:13px;color:var(--soft)">
+<p>Sizes are measured; type of work and difficulty are assessed from the code and the Laravel Rust documentation. Token use scales from a recorded agent port of a 2,609-line Laravel API on Claude Opus 5.5 (13.5M tokens, 13 minutes, build and 42 tests passing), weighted for rewrites and difficulty. Engineer time assumes review at 190 lines of Rust per hour and 30 focused hours per week. A less capable model costs less to run but needs more engineer review, the larger cost; the labels are indicative.</p>
+<p>Laravel Rust has been in public beta since 2026-12-01; releases before 1.0 may break APIs. 0.4.0 is the current release and matches the knowledge base; translations and an SMTP transport remain outside the framework.</p>
+</div>
+<div><table><tr><th>Model</th><th class="n">Agent cost</th><th>Engineer time</th></tr><tr><td>Claude Fable 5.2</td><td class="n">$925</td><td>Lower</td></tr><tr><td><b>Claude Opus 5.5</b></td><td class="n">$597</td><td>As estimated</td></tr><tr><td>Claude Sonnet 5.5</td><td class="n">$299</td><td>Higher</td></tr><tr><td>Claude Haiku 5.5</td><td class="n">$108</td><td>Much higher</td></tr><tr><td>GPT-6.3 Astra</td><td class="n">$996</td><td>Lower</td></tr><tr><td>GPT-6.2 Sol</td><td class="n">$249</td><td>Higher</td></tr><tr><td>GPT-6.1 Terra</td><td class="n">$125</td><td>Much higher</td></tr><tr><td>GPT-5.3 Codex</td><td class="n">$370</td><td>Higher</td></tr></table></div>
+</div>
+</section>
+
+<div class="foot">Prepared with PHerris, an open-source assessment plugin for Claude Code and Codex. Unofficial; not affiliated with Laravel.</div>
+</body></html>

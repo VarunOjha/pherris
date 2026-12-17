@@ -1,0 +1,14 @@
+{
+  "name": "pherris",
+  "description": "PHerris: cost-benefit assessment for migrating Laravel PHP applications to Laravel Rust.",
+  "owner": {
+    "name": "Varun Ojha"
+  },
+  "plugins": [
+    {
+      "name": "pherris",
+      "source": "./",
+      "description": "Migration assessment for moving a Laravel PHP application to Laravel Rust: what ports directly, what must be rewritten natively, engineer hours, tokens and agent cost per model, a phased plan and the benefits, as a short terminal and print-ready HTML report."
+    }
+  ]
+}

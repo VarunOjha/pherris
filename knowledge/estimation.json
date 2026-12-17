@@ -1,0 +1,103 @@
+{
+  "schema": 2,
+  "note": "Constants behind every figure in a PHerris report. docs/estimation.md explains each one. The token and agent-time rates are measured on one pilot port; everything marked assumption is a judgement and can be edited.",
+  "pilot": {
+    "id": "laravel-jwt-api",
+    "date": "2026-12-16",
+    "summary": "a recorded agent port of a 2,609-line Laravel API on Claude Opus 5.5 (13.5M tokens, 13 minutes, build and 42 tests passing)",
+    "php_lines": 2609,
+    "rust_lines": 1730,
+    "tokens_per_php_line": {
+      "input": 0.1,
+      "cache_write": 91.5,
+      "cache_read": 4979.5,
+      "output": 24
+    },
+    "agent_seconds_per_php_line": 0.3
+  },
+  "kinds": {
+    "port": {
+      "label": "Direct port",
+      "tokens": 1,
+      "review": 1,
+      "meaning": "Laravel Rust provides the same concept; the code is translated.",
+      "setup_hours": 2
+    },
+    "adapt": {
+      "label": "Port with redesign",
+      "tokens": 1.5,
+      "review": 1.3,
+      "meaning": "Laravel Rust takes a different approach; the code is redesigned during the port.",
+      "setup_hours": 4
+    },
+    "rewrite": {
+      "label": "Native rewrite",
+      "tokens": 2.2,
+      "review": 1.6,
+      "meaning": "No framework equivalent; implemented from scratch in Rust.",
+      "setup_hours": 12
+    },
+    "package-rewrite": {
+      "label": "Package rewrite",
+      "tokens": 2.2,
+      "review": 1.6,
+      "meaning": "No Rust equivalent of the package; the functionality in use is implemented in Rust.",
+      "setup_hours": 12
+    },
+    "package-early": {
+      "label": "Early-stage Rust crate",
+      "tokens": 1.3,
+      "review": 1.5,
+      "meaning": "A Rust port exists but is immature; it is adopted, verified and completed.",
+      "setup_hours": 8
+    },
+    "package-crate": {
+      "label": "Established Rust crate",
+      "tokens": 1,
+      "review": 1,
+      "meaning": "An established Rust crate replaces the package; integration only.",
+      "setup_hours": 2
+    }
+  },
+  "difficulty": {
+    "low": 0.6,
+    "moderate": 1,
+    "high": 1.6,
+    "very-high": 2.5
+  },
+  "scale": {
+    "reference_lines": 2609,
+    "exponent": 0.15,
+    "cap": 3,
+    "note": "Assumption: larger codebases cost more tokens per line because the agent carries more context."
+  },
+  "engineer": {
+    "rust_lines_per_php_line": 0.66,
+    "review_rust_lines_per_hour": 190,
+    "hours_per_phase": 12,
+    "focused_hours_per_week": 30,
+    "note": "rust_lines_per_php_line is measured on the pilot. The rest are assumptions: an engineer who directs the agents and reviews their output reads about 190 lines of Rust an hour; each work item also takes fixed hours to specify and accept (setup_hours per kind: a rewrite needs a design and acceptance tests whatever its size); each phase takes 12 hours to plan and sign off."
+  },
+  "contingency": 0.15,
+  "package_sizing": {
+    "used_lines_per_importing_file": 60,
+    "used_min_lines": 150,
+    "used_max_share_of_package": 0.4,
+    "wiring_lines_per_importing_file": 30,
+    "wiring_min_lines": 80,
+    "assumed_package_lines": {
+      "helper": 300,
+      "feature": 3000,
+      "subsystem": 15000
+    }
+  },
+  "verdict_hint": {
+    "unproven_share_feasible": 0.2,
+    "unproven_share_not_yet": 0.5
+  },
+  "cutover": {
+    "engineer_share": 0.15,
+    "token_share": 0.05,
+    "note": "Assumption: running both applications side by side, checking that Rust reads the data PHP wrote, and the cutover itself add 15% to engineer time and 5% to tokens. This work has no lines of code to size it by."
+  }
+}

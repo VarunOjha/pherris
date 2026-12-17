@@ -1,0 +1,92 @@
+╭────────────────────────────────────────────────────────────────────────────╮
+│ PHerris · migration assessment                                  2026-12-17 │
+│ krayin/laravel-crm  →  Laravel Rust 0.4.0                                  │
+╰────────────────────────────────────────────────────────────────────────────╯
+
+  Feasibility   Feasible
+  Difficulty    High
+
+  The migration is feasible on Laravel Rust 0.4.0; no sign-in or
+  access-control path depends on a rewrite.
+  Sign-in uses the framework session guard and permissions are application
+  code, so both port directly. The largest cost is 290 Blade views with
+  inline Vue components, rewritten as MiniJinja templates. Translations for
+  10 locales and right-to-left PDF output are the only high-difficulty
+  rewrites.
+
+  ESTIMATE
+  ──────────────────────────────────────────────────────────────────────────
+  Engineer time         695 h   about 12 weeks, assuming 2 engineers
+  Agent cost             $597   1.4B tokens on Claude Opus 5.5
+  No Rust equivalent      11%   of total effort
+  Engineer time is not priced.
+
+  EFFORT BY TYPE OF WORK
+  ──────────────────────────────────────────────────────────────────────────
+  Direct port            ████████░░░░░░░░░  48%     260 h      $277
+  Port with redesign     ██████░░░░░░░░░░░  38%     205 h      $258
+  Native rewrite         █░░░░░░░░░░░░░░░░   5%      28 h       $23
+  Package rewrite        █░░░░░░░░░░░░░░░░   4%      21 h under $10
+  Early-stage Rust crate ░░░░░░░░░░░░░░░░░   2%      11 h under $10
+  Established Rust crate █░░░░░░░░░░░░░░░░   3%      17 h under $10
+
+  NO MATURE RUST EQUIVALENT · 5 ITEMS
+  ──────────────────────────────────────────────────────────────────────────
+  Translations and locales             Native rewrite        28 h       $23
+  plus 4 smaller items
+
+  6 packages have an established Rust crate; 3 are covered by the framework.
+
+  PHASED PLAN
+  ──────────────────────────────────────────────────────────────────────────
+  1  Foundation                                 81 h    165M       $72
+  2  Native rewrites                            96 h     81M       $35
+  3  Business logic                            140 h    305M      $132
+  4  HTTP and interface                        285 h    761M      $330
+  5  Verification and cutover                   96 h     66M       $28
+
+  RATIONALE
+  ──────────────────────────────────────────────────────────────────────────
+  • Compile-time checks on permissions and scope: Permission keys and
+    per-user record visibility are strings checked at run time; as Rust
+    enums, a misspelt or unhandled value fails the build instead of reaching
+    production.
+  • Typed custom attributes: Leads, contacts, products and quotes read
+    user-defined fields by name at run time; typed values make a missing or
+    mistyped field a handled case rather than a null.
+  • Lower memory for long-running processes: Queue workers, the inbound
+    mail reader and the optional websocket server run continuously; each
+    becomes a task inside one Rust process instead of a separate PHP
+    process.
+  • Faster bulk imports and grid exports: Imports and exports process
+    spreadsheets row by row in batches; this CPU-bound work is where
+    compiled code differs most from interpreted PHP.
+
+  PRINCIPAL RISKS
+  ──────────────────────────────────────────────────────────────────────────
+  • Extensions built for the PHP module system: Krayin extensions are PHP
+    packages that hook into about 1,100 view events and swappable models;
+    none load into a Rust build, so each extension in use is a separate
+    port.
+  • Data written by PHP: Two Google token columns are encrypted by PHP and
+    their readability from Laravel Rust is unverified; file sessions do not
+    carry over, so users sign in again at cutover.
+  • Translation layer absent from the framework: Nearly every screen
+    depends on translations; the one Rust port found has a single release
+    and 45 downloads, so the team owns this code.
+  • Interface behaviour outside the test suite: The roughly 390 tests
+    concentrate on access control and input handling; the Vue-driven screens
+    have little automated coverage, so parity there rests on manual
+    comparison.
+  • Framework in beta: Laravel Rust 0.4.0 is the tenth release since
+    2026-11-29 and each minor release has carried breaking changes; upgrade
+    work recurs during the migration.
+
+  Reassess when: Laravel Rust ships a translation layer, or a Rust PDF crate
+  with right-to-left layout matures; each removes one of the two
+  high-difficulty rewrites.
+
+  Indicative estimate, not a quotation. PHerris is unofficial and not
+  affiliated with Laravel.
+
+  Full report: pherris/report.html

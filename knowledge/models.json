@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "looked_up": "2026-12-16",
+  "sources": [
+    "https://platform.claude.com/docs/en/about-claude/pricing",
+    "https://developers.openai.com/api/docs/pricing"
+  ],
+  "note": "List prices in USD per million tokens, standard tier. Subscriptions, discounts and batch pricing are not modelled. Edit this file to add a model or change a price.",
+  "tier_note": "tier ranks capability, 1 highest. Assigned by judgement from each vendor's line-up, not measured. It drives only the engineer-time label in the report: a lower-tier model than the assessed one needs more retries and review.",
+  "default": "claude-opus-5-5",
+  "models": [
+    { "id": "claude-fable-5-2", "tier": 1, "label": "Claude Fable 5.2", "tool": "Claude Code", "input": 8, "cache_write": 16, "cache_read": 0.2, "output": 40 },
+    { "id": "claude-opus-5-5", "tier": 2, "label": "Claude Opus 5.5", "tool": "Claude Code", "input": 4, "cache_write": 8, "cache_read": 0.2, "output": 20 },
+    { "id": "claude-sonnet-5-5", "tier": 3, "label": "Claude Sonnet 5.5", "tool": "Claude Code", "input": 2, "cache_write": 4, "cache_read": 0.1, "output": 10 },
+    { "id": "claude-haiku-5-5", "tier": 4, "label": "Claude Haiku 5.5", "tool": "Claude Code", "input": 0.5, "cache_write": 1, "cache_read": 0.05, "output": 2.5 },
+    { "id": "gpt-6.3-astra", "tier": 1, "label": "GPT-6.3 Astra", "tool": "Codex", "input": 8, "cache_write": 8, "cache_read": 0.4, "output": 40 },
+    { "id": "gpt-6.2-sol", "tier": 3, "label": "GPT-6.2 Sol", "tool": "Codex", "input": 2, "cache_write": 2, "cache_read": 0.1, "output": 10 },
+    { "id": "gpt-6.1-terra", "tier": 4, "label": "GPT-6.1 Terra", "tool": "Codex", "input": 1, "cache_write": 1, "cache_read": 0.05, "output": 5 },
+    { "id": "gpt-5.3-codex", "tier": 3, "label": "GPT-5.3 Codex", "tool": "Codex", "input": 1.75, "cache_write": 1.75, "cache_read": 0.175, "output": 14 }
+  ]
+}

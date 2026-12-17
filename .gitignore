@@ -1,0 +1,9 @@
+run/
+samples/
+archive/
+node_modules/
+*.log
+.DS_Store
+PLAN.md
+PLAN-ARCHIVE.md
+CLAUDE.local.md

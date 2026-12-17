@@ -1,0 +1,1 @@
+{ "packages": [ { "name": "acme/unused-driver", "version": "1.0.0", "autoload": { "psr-4": { "Acme\\UnusedDriver\\": "src" } }, "require": {} } ], "packages-dev": [] }

@@ -1,0 +1,28 @@
+{
+  "started_at": "2026-12-16T21:04:12Z",
+  "finished_at": "2026-12-16T21:17:12Z",
+  "duration_ms": 780245,
+  "duration_api_ms": 539032,
+  "num_turns": 76,
+  "total_cost_usd": 5.8331909999999985,
+  "subtype": "success",
+  "permission_denials": 0,
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 148,
+      "outputTokens": 63379,
+      "cacheReadInputTokens": 13152735,
+      "cacheCreationInputTokens": 241809,
+      "webSearchRequests": 0,
+      "costUSD": 5.8331909999999985,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 25186,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 241809,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  }
+}
